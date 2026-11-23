@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeftRight,
   ArrowRight,
+  CheckCircle2,
   Clock,
   Info,
   Loader2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { resendOtp, verifyOtp } from "@/lib/auth";
 
 const OTP_LENGTH = 6;
 const INITIAL_EXPIRY_SECONDS = 165; // 02:45
@@ -23,6 +26,11 @@ function formatTimer(totalSeconds) {
 }
 
 export function OtpVerificationCard() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const emailParam = searchParams.get("email") || "";
+
+  const [email, setEmail] = useState(emailParam || "your registered email");
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""));
   const [activeIndex, setActiveIndex] = useState(0);
   const [expirySeconds, setExpirySeconds] = useState(INITIAL_EXPIRY_SECONDS);
@@ -31,6 +39,12 @@ export function OtpVerificationCard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusNotice, setStatusNotice] = useState(null);
   const inputRefs = useRef([]);
+
+  useEffect(() => {
+    if (emailParam) {
+      setEmail(emailParam);
+    }
+  }, [emailParam]);
 
   useEffect(() => {
     if (expirySeconds <= 0) return undefined;
@@ -115,14 +129,25 @@ export function OtpVerificationCard() {
     inputRefs.current[focusIndex]?.focus();
   };
 
-  const handleResend = () => {
+  const handleResend = async () => {
     if (resendSeconds > 0) return;
-    setExpirySeconds(INITIAL_EXPIRY_SECONDS);
-    setResendSeconds(INITIAL_RESEND_SECONDS);
     setError("");
-    setStatusNotice(
-      "OTP resend backend is not connected yet. Countdown timer has been reset for UI testing."
-    );
+    setStatusNotice(null);
+
+    try {
+      await resendOtp({
+        email: email.trim().toLowerCase(),
+        purpose: "email_verification",
+      });
+      setExpirySeconds(600); // 10 minutes validity
+      setResendSeconds(INITIAL_RESEND_SECONDS);
+      setStatusNotice({
+        type: "success",
+        message: `A new 6-digit verification code has been dispatched to ${email}.`,
+      });
+    } catch (err) {
+      setError(err.message || "Failed to resend code.");
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -130,7 +155,7 @@ export function OtpVerificationCard() {
     setStatusNotice(null);
 
     if (expirySeconds <= 0) {
-      setError("This OTP code has expired. Please request a new code.");
+      setError("This verification code has expired. Please request a new code.");
       return;
     }
 
@@ -145,13 +170,31 @@ export function OtpVerificationCard() {
     setError("");
     setIsSubmitting(true);
 
-    // Client-side loading visual feedback only; no backend verification or redirect.
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    try {
+      const code = digits.join("");
+      await verifyOtp({
+        email: email.trim().toLowerCase(),
+        otp_code: code,
+        purpose: "email_verification",
+      });
 
-    setIsSubmitting(false);
-    setStatusNotice(
-      "OTP verification backend is not connected yet. Your 6-digit code passed client-side validation and is ready for future API integration."
-    );
+      setStatusNotice({
+        type: "success",
+        message: "Email verified successfully! Redirecting to student dashboard...",
+      });
+
+      setTimeout(() => {
+        router.push("/student/dashboard");
+      }, 1000);
+    } catch (err) {
+      setError(err.message || "Failed to verify code. Please check and try again.");
+      setStatusNotice({
+        type: "error",
+        message: err.message || "Verification failed.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -169,12 +212,8 @@ export function OtpVerificationCard() {
         </h1>
         <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
           We have dispatched a 6-digit one-time password to{" "}
-          <span className="font-label-md text-on-surface font-semibold break-all">
-            ariful.islam@shikhbeshobai.com
-          </span>{" "}
-          and SMS to{" "}
-          <span className="font-label-md text-on-surface font-semibold whitespace-nowrap">
-            +880 1712-***678
+          <span className="font-label-md text-on-surface font-semibold break-all text-primary">
+            {email}
           </span>
           .
         </p>
@@ -342,18 +381,29 @@ export function OtpVerificationCard() {
         </div>
       </form>
 
-      {/* Honest Frontend-Only Integration Status Notice */}
+      {/* API Response Status Notice */}
       {statusNotice && (
         <div
           role="status"
           aria-live="polite"
-          className="mt-space-md p-space-sm rounded-lg bg-secondary-fixed/50 text-on-secondary-fixed font-body-sm text-body-sm flex items-start gap-space-sm shadow-sm"
+          className={`mt-space-md p-space-sm rounded-lg font-body-sm text-body-sm flex items-start gap-space-sm shadow-sm transition-all ${
+            statusNotice.type === "error"
+              ? "bg-error/10 text-error border border-error/20"
+              : statusNotice.type === "success"
+              ? "bg-tertiary-fixed/60 text-on-tertiary-fixed border border-tertiary/20"
+              : "bg-secondary-fixed/50 text-on-secondary-fixed"
+          }`}
         >
-          <Info
-            className="w-5 h-5 text-primary shrink-0 mt-0.5"
-            aria-hidden="true"
-          />
-          <span>{statusNotice}</span>
+          {statusNotice.type === "error" ? (
+            <AlertCircle className="w-5 h-5 text-error shrink-0 mt-0.5" aria-hidden="true" />
+          ) : statusNotice.type === "success" ? (
+            <CheckCircle2 className="w-5 h-5 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
+          ) : (
+            <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+          )}
+          <span>
+            {typeof statusNotice === "string" ? statusNotice : statusNotice.message}
+          </span>
         </div>
       )}
     </div>

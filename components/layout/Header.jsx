@@ -87,27 +87,29 @@ export function Header() {
           </form>
 
           <div className="flex items-center gap-space-sm">
-            <a
-              href="#newsletter"
+            <Link
+              href="/login"
               data-path="/login"
               className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
             >
               Login
-            </a>
-            <a
-              href="#newsletter"
+            </Link>
+            <Link
+              href="/register"
               data-path="/register"
               className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
             >
               Register
-            </a>
-            <Image
-              src={SITE_ASSETS.headerAvatar}
-              alt="Profile"
-              width={32}
-              height={32}
-              className="hidden sm:block w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-high ml-space-xs"
-            />
+            </Link>
+            <Link href="/student/dashboard" aria-label="Student Dashboard">
+              <Image
+                src={SITE_ASSETS.headerAvatar}
+                alt="Profile"
+                width={32}
+                height={32}
+                className="hidden sm:block w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-high ml-space-xs cursor-pointer hover:opacity-90"
+              />
+            </Link>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -167,22 +169,22 @@ export function Header() {
             </nav>
 
             <div className="flex sm:hidden items-center gap-space-sm pt-space-sm border-t border-brand-border">
-              <a
-                href="#newsletter"
+              <Link
+                href="/login"
                 data-path="/login"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
               >
                 Login
-              </a>
-              <a
-                href="#newsletter"
+              </Link>
+              <Link
+                href="/register"
                 data-path="/register"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
               >
                 Register
-              </a>
+              </Link>
             </div>
           </div>
         </div>

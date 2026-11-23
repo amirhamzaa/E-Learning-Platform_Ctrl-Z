@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary":"#805533","secondary-fixed":"#ffdcc5","primary-container":"#6b4226","on-surface":"#1a1c1a","inverse-primary":"#f4ba96","on-error":"#ffffff","primary":"#502c12","tertiary-container":"#385238","outline":"#83746c","secondary-container":"#fdc39a","secondary-fixed-dim":"#f4bb92","error":"#ba1a1a","on-primary":"#ffffff","on-primary-container":"#e9b08c","error-container":"#ffdad6","tertiary":"#223b22","surface-container-high":"#e9e8e5","on-tertiary-container":"#a6c4a3","on-error-container":"#93000a","tertiary-fixed-dim":"#b0cfad","inverse-surface":"#2f312f","on-secondary-fixed":"#301400","tertiary-fixed":"#ccebc7","on-primary-fixed-variant":"#653d22","primary-fixed-dim":"#f4ba96","inverse-on-surface":"#f2f1ee","surface":"#faf9f6","primary-fixed":"#ffdbc7","on-tertiary-fixed":"#07200b","on-secondary":"#ffffff","surface-container-low":"#f4f3f1","surface-container":"#efeeeb","outline-variant":"#d5c3b9","surface-bright":"#faf9f6","surface-variant":"#e3e2e0","on-secondary-fixed-variant":"#653d1e","surface-tint":"#805437","on-surface-variant":"#51443d","surface-container-highest":"#e3e2e0","on-tertiary-fixed-variant":"#334d33","on-background":"#1a1c1a","background":"#faf9f6","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","on-secondary-container":"#794e2e","surface-dim":"#dbdad7","on-primary-fixed":"#311300"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","space-md":"1rem","gutter-mobile":"1rem","margin-mobile":"1rem","margin-tablet":"1.75rem","space-lg":"1.5rem","margin":"2.5rem","space-xl":"2.5rem"},"fontFamily":{"headline-lg-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"caption":["Plus Jakarta Sans"]},"fontSize":{"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"600"}],"display-hero-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"700"}],"display-hero":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"500"}],"caption":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-low z-50 flex flex-col justify-between overflow-y-auto shadow-[0_1px_8px_rgba(107,66,38,0.04)]"><div class="flex flex-col p-space-md"><div class="flex items-center px-space-xs py-space-sm mb-space-md"><img alt="Shikhbe Shobai Logo" class="w-auto object-contain h-11 block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcWsjejRrSQDvnY9IK9Dx562gffEVP-JZWtHXryb2Ci0VAqkpqixKgPmkEyoBTTa7WSrSmSGkpSzSDGrH7NEaMGydW4b1bWQmru1WCouI3DmyMef4jb9Xha86QZ_q00tefvDKg_RdEkWXL3gV_gRQ96NIRCxl0cczf_k0RhVO8fHZVT5YZTFkuuYk79-9tjXEN8iH7xmd1LQYDBplFPESUtwP8kjxSM3RQW3Gfi5NKhHIuI9q1iYTsMw"/></div><div class="mb-space-md px-space-xs"><div class="flex items-center justify-between p-space-xs bg-surface-container rounded-xl"><span class="px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm">Student</span><a class="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors" data-path="instructor-dashboard" href="#">Instructor</a><a class="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors" data-path="admin-portal" href="#">Admin</a></div></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-title-md shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="student-overview" href="#">Overview</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="my-courses" href="#">My Courses</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="live-classes" href="#">Live Classes</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="attendance-analytics" href="#">Attendance Analytics</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="course-student-attendance" href="#">Individual Attendance Log</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="interactive-quiz" href="#">Active Quiz</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="quiz-result-summary" href="#">Quiz Result Summary</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="assignments" href="#">Assignments</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="certificates" href="#">Certificates</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payments-and-orders" href="#">Billing &amp; Invoices</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="notifications" href="#">Notifications</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="profile-settings" href="#">Profile Settings</a></nav></div><div class="p-space-md"><a class="flex items-center px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors" data-path="student-login" href="#">Logout</a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,66,38,0.05)] z-40 flex items-center justify-between px-space-lg"><div class="relative w-80"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">search</span><input class="w-full pl-9 pr-space-sm py-1.5 rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container/20 transition-all" placeholder="Search lessons, assignments..." type="text"/></div><div class="flex items-center gap-space-md"><a class="hidden sm:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm" data-path="live-classes" href="#"><span class="material-symbols-outlined text-[16px]">fiber_manual_record</span>Live Session</a><a class="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="notifications" href="#"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary-container"></span></a><a class="flex items-center gap-space-xs" data-path="profile-settings" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxh2xPD8OzmD68IDSsyl7otQbqsER8m4VgiS-7lDE-V6qMlSkJxWkPzan5Op4_wY7RXU4IP_VFJHzDp8i7gEdH6Np_bu_98fciuom0u8OLXug-IyvYYLR_9UukfL3xz_elj9k2XgNPBsyliE04eYnDDh6Zk1AQTOAxwKQNjtiJOq33Iibmz902VeicjqecxnS8TBXFA9XLr11x0fj9kZ3NUARZwXBCRFfG96ABob8a"/><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Student Learner</span><span class="font-caption text-caption text-secondary font-medium">ID: SS-84920</span></div></a></div></header><main class="relative pt-16 w-full px-gutter py-space-lg bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full pb-space-xl">
+<!-- Top Breadcrumb & Metadata Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<a class="hover:text-primary transition-colors" href="#">Dashboard</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Attendance Analytics</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Course Details: Full Stack MERN</span>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-auto">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+        Term Active (Week 14 of 16)
+      </span>
+<span class="font-caption text-caption text-on-surface-variant">Last Synced: Today, 11:20 PM</span>
+</div>
+</div>
+<!-- Hero Profile Banner Card with Warm Editorial Layering -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm mb-space-lg">
+<!-- Subtle warm atmospheric tint backdrop -->
+<div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-secondary-fixed/40 blur-3xl pointer-events-none"></div>
+<div class="absolute -left-12 -bottom-16 w-80 h-80 rounded-full bg-tertiary-fixed/30 blur-2xl pointer-events-none"></div>
+<div class="relative p-space-md md:p-space-lg flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-md">
+<!-- Student Avatar Badge -->
+<div class="relative">
+<div class="w-20 h-20 rounded-xl bg-surface-container-high flex items-center justify-center overflow-hidden shadow-inner text-primary-container">
+<span class="font-display-hero-mobile text-display-hero-mobile font-bold tracking-tight">AI</span>
+</div>
+<span class="absolute -bottom-1 -right-1 p-1 bg-tertiary text-on-tertiary rounded-full shadow-sm flex items-center justify-center" title="Enrolled &amp; In Good Standing">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs mb-1">
+<h1 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Ariful Islam</h1>
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">SS-84920</span>
+<span class="px-space-sm py-0.5 rounded-full bg-tertiary-container/15 text-tertiary font-label-sm text-label-sm font-semibold">MERN Cohort</span>
+</div>
+<p class="font-title-md text-title-md text-primary font-medium mb-1">
+            Full Stack MERN with Next.js 14 &amp; TypeScript
+          </p>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">group</span>
+              Batch: <strong class="text-on-surface font-medium">#SS-MERN-102</strong>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">person_outline</span>
+              Instructor: <strong class="text-on-surface font-medium">Engr. Tanvir Hasan</strong>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
+              Schedule: <strong class="text-on-surface font-medium">Tue, Thu, Sat • 8:30 PM</strong>
+</span>
+</div>
+</div>
+</div>
+<!-- Action Cluster -->
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-space-sm pt-space-xs lg:pt-0">
+<button class="w-full sm:w-auto px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors flex items-center justify-center gap-space-xs shadow-sm" id="openLeaveModal">
+<span class="material-symbols-outlined text-[18px] text-primary">event_busy</span>
+          Apply for Leave
+        </button>
+<button class="w-full sm:w-auto px-space-md py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-all shadow-sm flex items-center justify-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px]">download</span>
+          Download Report (.PDF)
+        </button>
+</div>
+</div>
+<!-- Institutional Validation Bar at bottom of Hero -->
+<div class="px-space-md md:px-space-lg py-2.5 bg-surface-container-low flex flex-wrap items-center justify-between gap-space-sm font-caption text-caption text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-1 text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[15px]">check_circle</span>
+          Academic Status: Certified Regular Attendee
+        </span>
+<span class="hidden sm:inline">•</span>
+<span class="hidden sm:inline">Biometric Web Log &amp; Zoom Auth Verified</span>
+</div>
+<div class="flex items-center gap-1">
+<span>Curriculum Authority:</span>
+<strong class="text-on-surface">Shikhbe Shobai Faculty Senate</strong>
+</div>
+</div>
+</div>
+<!-- Primary Metric Bento Grid (4 Columns) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+<!-- Card 1: Overall Percentage -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">Attendance Rate</span>
+<div class="flex items-baseline gap-1.5 mt-1">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">94.2%</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> +3.2%
+            </span>
+</div>
+</div>
+<!-- Progress Ring SVG (under 2KB) -->
+<div class="relative w-12 h-12 flex items-center justify-center">
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-tertiary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="94.2, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="material-symbols-outlined absolute text-[18px] text-tertiary">workspace_premium</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs border-t-0 bg-surface-container-low/70 rounded-lg p-2 flex items-center justify-between">
+<span class="font-caption text-caption text-on-surface-variant">Min. 80% to Certify</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1">
+          Qualified <span class="material-symbols-outlined text-[14px]">task_alt</span>
+</span>
+</div>
+</div>
+<!-- Card 2: Total Sessions -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">Sessions Progress</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">42</span>
+<span class="font-body-md text-body-md text-on-surface-variant font-medium">/ 48</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[20px]">calendar_view_week</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mb-1.5">
+<div class="bg-primary-container h-full rounded-full" style="width: 87.5%"></div>
+</div>
+<div class="flex justify-between font-caption text-caption text-on-surface-variant">
+<span>87.5% Completed</span>
+<span class="text-primary font-medium">6 Remaining</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Attended Breakdown -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">Total Attended</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-lg text-headline-lg font-bold text-tertiary">38</span>
+<span class="font-caption text-caption text-on-surface-variant">Sessions</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[20px]">how_to_reg</span>
+</div>
+</div>
+<div class="mt-space-md grid grid-cols-2 gap-2 bg-surface-container-low/70 p-2 rounded-lg text-left">
+<div>
+<span class="font-caption text-caption text-on-surface-variant block">On-Time</span>
+<span class="font-title-md text-title-md font-semibold text-tertiary">35</span>
+</div>
+<div>
+<span class="font-caption text-caption text-on-surface-variant block">Late (&gt;15m)</span>
+<span class="font-title-md text-title-md font-semibold text-secondary">3</span>
+</div>
+</div>
+</div>
+<!-- Card 4: Absences Breakdown -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">Absence Summary</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">4</span>
+<span class="font-caption text-caption text-on-surface-variant">Sessions Missed</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">person_off</span>
+</div>
+</div>
+<div class="mt-space-md grid grid-cols-2 gap-2 bg-surface-container-low/70 p-2 rounded-lg text-left">
+<div>
+<span class="font-caption text-caption text-on-surface-variant block">Approved Leave</span>
+<span class="font-title-md text-title-md font-semibold text-on-surface">3</span>
+</div>
+<div>
+<span class="font-caption text-caption text-on-surface-variant block">Unexcused</span>
+<span class="font-title-md text-title-md font-semibold text-error">1</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Middle Asymmetric Section: Longitudinal Trend & Academic Eligibility Notice -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mb-space-lg">
+<!-- Monthly Longitudinal Performance Bar Chart (8 Columns) -->
+<div class="lg:col-span-8 p-space-md md:p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">
+            Monthly Participation &amp; Attendance Trend
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Class participation stability tracked against the cohort benchmark (78.0%).
+          </p>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 font-caption text-caption text-on-surface-variant">
+<span class="w-3 h-3 rounded-sm bg-primary-container"></span> Student %
+          </span>
+<span class="inline-flex items-center gap-1.5 font-caption text-caption text-on-surface-variant">
+<span class="w-3 h-0.5 bg-outline"></span> Cohort Avg
+          </span>
+</div>
+</div>
+<!-- Trend Chart Graphic: Inline SVG with clean visual geometry -->
+<div class="relative w-full h-44 my-space-xs">
+<svg class="w-full h-full" fill="none" preserveaspectratio="none" viewbox="0 0 600 140">
+<!-- Horizontal Grid Lines -->
+<line stroke="#EBE7E1" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="600" y1="20" y2="20"></line>
+<line stroke="#EBE7E1" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="600" y1="60" y2="60"></line>
+<line stroke="#EBE7E1" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="600" y1="100" y2="100"></line>
+<!-- Minimum Baseline Threshold line (80%) -->
+<line opacity="0.6" stroke="#8BA888" stroke-dasharray="6 4" stroke-width="1.5" x1="0" x2="600" y1="56" y2="56"></line>
+<!-- Area Gradient Fill under trend -->
+<defs>
+<lineargradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#6B4226" stop-opacity="0.15"></stop>
+<stop offset="100%" stop-color="#6B4226" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<path d="M 60,40 L 220,18 L 380,26 L 540,22 L 540,130 L 60,130 Z" fill="url(#areaGradient)"></path>
+<!-- Sparkline / Trend Path -->
+<path d="M 60,40 L 220,18 L 380,26 L 540,22" stroke="#6B4226" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Projected segment -->
+<path d="M 380,26 L 540,22" stroke="#805533" stroke-dasharray="5 5" stroke-width="2.5"></path>
+<!-- Data Points -->
+<g>
+<!-- August: 91.0% -->
+<circle cx="60" cy="40" fill="#FAF9F6" r="5" stroke="#6B4226" stroke-width="3"></circle>
+<text class="font-caption text-[11px] font-semibold" fill="#502c12" text-anchor="middle" x="60" y="30">91.0%</text>
+<!-- September: 96.0% -->
+<circle cx="220" cy="18" fill="#FAF9F6" r="5" stroke="#6B4226" stroke-width="3"></circle>
+<text class="font-caption text-[11px] font-semibold" fill="#502c12" text-anchor="middle" x="220" y="10">96.0%</text>
+<!-- October: 94.2% -->
+<circle cx="380" cy="26" fill="#6B4226" r="6" stroke="#FAF9F6" stroke-width="2"></circle>
+<text class="font-caption text-[11px] font-bold" fill="#6B4226" text-anchor="middle" x="380" y="18">94.2%</text>
+<!-- November: 95.0% projected -->
+<circle cx="540" cy="22" fill="#FAF9F6" r="5" stroke="#8BA888" stroke-width="2"></circle>
+<text class="font-caption text-[11px] font-semibold" fill="#223b22" text-anchor="middle" x="540" y="12">95.0% (Proj)</text>
+</g>
+</svg>
+</div>
+<!-- Month Label Row -->
+<div class="grid grid-cols-4 text-center pt-2 font-label-sm text-label-sm text-on-surface-variant">
+<div>
+<span class="block font-semibold text-on-surface">August</span>
+<span class="font-caption text-caption text-secondary">12 / 13 Sessions</span>
+</div>
+<div>
+<span class="block font-semibold text-on-surface">September</span>
+<span class="font-caption text-caption text-secondary">15 / 15 Sessions</span>
+</div>
+<div>
+<span class="block font-semibold text-primary">October (Current)</span>
+<span class="font-caption text-caption text-secondary">15 / 16 Sessions</span>
+</div>
+<div>
+<span class="block font-semibold text-on-surface-variant">November</span>
+<span class="font-caption text-caption text-secondary">4 Projected</span>
+</div>
+</div>
+</div>
+<!-- Right Side: Certificate Eligibility Card & Policies (4 Columns) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Certificate Status Widget -->
+<div class="p-space-md rounded-xl bg-tertiary-container text-on-tertiary shadow-sm flex flex-col justify-between h-full relative overflow-hidden">
+<div class="absolute -right-10 -bottom-10 opacity-15 pointer-events-none">
+<span class="material-symbols-outlined text-[160px]">military_tech</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs mb-space-sm">
+<span class="p-1 rounded-md bg-on-tertiary-container/20 text-on-tertiary-container">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-tertiary-container">Certification Metric</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-semibold leading-snug">
+            Certificate Eligibility: Approved
+          </h3>
+<p class="font-body-sm text-body-sm text-on-tertiary-container mt-1">
+            Ariful has achieved <strong>94.2%</strong> aggregate attendance, safely exceeding the mandatory 80.0% threshold.
+          </p>
+</div>
+<div class="mt-space-md pt-space-sm bg-tertiary/40 rounded-lg p-space-sm">
+<div class="flex items-center justify-between text-caption font-caption text-on-tertiary-container mb-1">
+<span>Minimum Target: 80%</span>
+<span class="font-semibold text-on-tertiary">Safe Margin: +14.2%</span>
+</div>
+<div class="w-full bg-tertiary h-2 rounded-full overflow-hidden">
+<div class="bg-tertiary-fixed h-full rounded-full" style="width: 94.2%"></div>
+</div>
+<p class="font-caption text-caption text-on-tertiary-container mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">format_image_left</span>
+            Final capstone review will unlock with Certificate on Nov 15.
+          </p>
+</div>
+</div>
+<!-- Quick Attendance Rules Snippet -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-[18px] text-primary">policy</span>
+<span class="font-title-md text-title-md font-semibold text-on-surface">Batch Guidelines</span>
+</div>
+<ul class="font-body-sm text-body-sm text-on-surface-variant flex flex-col gap-1.5">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[15px] text-primary mt-0.5">check_small</span>
+<span>Logging &gt;15 minutes after session initiation flags as <strong>Late Entry</strong>.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[15px] text-primary mt-0.5">check_small</span>
+<span>Leaves must be requested 4 hours prior to class kickoff.</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Detailed Class-by-Class Attendance Section -->
+<div class="rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header & Controls Bar -->
+<div class="p-space-md md:p-space-lg flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-container-lowest">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-semibold text-on-surface">
+          Session Attendance Log &amp; Class Participation
+        </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          Comprehensive audit trail of online attendance, room log timings, and faculty notes.
+        </p>
+</div>
+<!-- Filters & Search Toolbar -->
+<div class="flex flex-wrap items-center gap-space-xs sm:gap-space-sm">
+<!-- Search Input -->
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">search</span>
+<input class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:bg-surface-container transition-all" id="sessionSearch" placeholder="Search topic or date..." type="text"/>
+</div>
+<!-- Filter Select -->
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm text-label-sm font-medium focus:outline-none cursor-pointer" id="statusFilter">
+<option value="ALL">All Statuses (42)</option>
+<option value="PRESENT">Present (35)</option>
+<option value="LATE">Late Entry (3)</option>
+<option value="EXCUSED">Excused Leave (3)</option>
+<option value="ABSENT">Unexcused Absent (1)</option>
+</select>
+<!-- Secondary Date Filter -->
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-medium flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">calendar_month</span>
+          Oct 2024
+        </button>
+</div>
+</div>
+<!-- Desktop Data Table View -->
+<div class="hidden md:block w-full overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+<tr>
+<th class="py-3 px-space-md font-semibold">Session # &amp; Topic</th>
+<th class="py-3 px-space-md font-semibold">Date &amp; Schedule</th>
+<th class="py-3 px-space-md font-semibold">Duration / Room Log</th>
+<th class="py-3 px-space-md font-semibold">Attendance Status</th>
+<th class="py-3 px-space-md font-semibold">Faculty Remarks &amp; Notes</th>
+<th class="py-3 px-space-md font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<!-- Row 42: Present (On-Time) -->
+<tr class="hover:bg-surface transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface-variant">#42</span>
+<div>
+<div class="font-title-md text-title-md font-medium text-on-surface">Advanced State Management with Redux Toolkit</div>
+<div class="font-caption text-caption text-secondary">Module: State Engines &amp; RTK Query</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">Oct 24, 2024</div>
+<div class="font-caption text-caption text-on-surface-variant">08:30 PM - 10:45 PM</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">2h 12m</div>
+<div class="font-caption text-caption text-tertiary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">login</span> Logged 08:29 PM
+              </div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                Present (On-Time)
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-on-surface-variant max-w-xs truncate">
+              Active Q&amp;A participant; answered RTK query caching challenge.
+            </td>
+<td class="py-3.5 px-space-md text-right">
+<button class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="View Zoom Log Detail">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+</td>
+</tr>
+<!-- Row 41: Present (On-Time) -->
+<tr class="hover:bg-surface transition-colors bg-surface-container-low/20">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface-variant">#41</span>
+<div>
+<div class="font-title-md text-title-md font-medium text-on-surface">RESTful API Design &amp; Express Middleware</div>
+<div class="font-caption text-caption text-secondary">Module: Backend Architecture</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">Oct 22, 2024</div>
+<div class="font-caption text-caption text-on-surface-variant">08:30 PM - 10:30 PM</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">2h 00m</div>
+<div class="font-caption text-caption text-tertiary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">login</span> Logged 08:30 PM
+              </div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                Present (On-Time)
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-on-surface-variant max-w-xs truncate">
+              In-class code challenge completed &amp; pushed to repo.
+            </td>
+<td class="py-3.5 px-space-md text-right">
+<button class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="View Zoom Log Detail">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+</td>
+</tr>
+<!-- Row 40: Late Entry -->
+<tr class="hover:bg-surface transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface-variant">#40</span>
+<div>
+<div class="font-title-md text-title-md font-medium text-on-surface">MongoDB Aggregation Pipelines</div>
+<div class="font-caption text-caption text-secondary">Module: Database Modeling</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">Oct 19, 2024</div>
+<div class="font-caption text-caption text-on-surface-variant">08:30 PM - 10:40 PM</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">1h 52m</div>
+<div class="font-caption text-caption text-secondary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">schedule</span> Logged 08:48 PM (+18m)
+              </div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Late Entry (18 min)
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-on-surface-variant max-w-xs truncate">
+              Notified mentor prior regarding broadband latency issues.
+            </td>
+<td class="py-3.5 px-space-md text-right">
+<button class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="View Zoom Log Detail">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+</td>
+</tr>
+<!-- Row 38: Excused Leave -->
+<tr class="hover:bg-surface transition-colors bg-surface-container-low/20">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface-variant">#38</span>
+<div>
+<div class="font-title-md text-title-md font-medium text-on-surface">Full Authentication Flow with JWT &amp; Refresh Tokens</div>
+<div class="font-caption text-caption text-secondary">Module: Application Security</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">Oct 14, 2024</div>
+<div class="font-caption text-caption text-on-surface-variant">08:30 PM - 10:30 PM</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">0h 00m</div>
+<div class="font-caption text-caption text-outline">Offline (Excused)</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">event_available</span>
+                Excused Leave (Approved)
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-on-surface-variant max-w-xs truncate">
+              Official medical leave approved by administration (#LV-2904).
+            </td>
+<td class="py-3.5 px-space-md text-right">
+<button class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="View Leave Form">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</button>
+</td>
+</tr>
+<!-- Row 35: Unexcused Absent -->
+<tr class="hover:bg-surface transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface-variant">#35</span>
+<div>
+<div class="font-title-md text-title-md font-medium text-on-surface">CSS Architecture &amp; Tailwind Deep Dive</div>
+<div class="font-caption text-caption text-secondary">Module: Modern Layout Mastery</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-on-surface">Oct 05, 2024</div>
+<div class="font-caption text-caption text-on-surface-variant">08:30 PM - 10:30 PM</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="font-medium text-error">0h 00m</div>
+<div class="font-caption text-caption text-error">No Sign-in Logged</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                Unexcused Absent
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-on-surface-variant max-w-xs truncate">
+              Absence recorded. Class video playback completed 48 hrs later.
+            </td>
+<td class="py-3.5 px-space-md text-right">
+<button class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="View Absence Resolution">
+<span class="material-symbols-outlined text-[18px]">contact_support</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Mobile Stacked Card View for Sessions (<768px) -->
+<div class="block md:hidden flex flex-col p-space-md gap-space-sm bg-surface-container-low/30">
+<!-- Session Card 42 -->
+<div class="p-space-md rounded-lg bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-start justify-between">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm font-semibold text-primary">#42</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+            Present (On-Time)
+          </span>
+</div>
+<h4 class="font-title-md text-title-md font-semibold text-on-surface mt-1">Advanced State Management with Redux Toolkit</h4>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span>Oct 24, 2024 • 8:30 PM</span>
+<span class="font-medium text-tertiary">2h 12m logged</span>
+</div>
+<p class="font-caption text-caption text-outline bg-surface-container-low p-2 rounded">
+          Remarks: Active Q&amp;A participant; answered RTK query caching challenge.
+        </p>
+</div>
+<!-- Session Card 40 -->
+<div class="p-space-md rounded-lg bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-start justify-between">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm font-semibold text-primary">#40</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+            Late Entry (18m)
+          </span>
+</div>
+<h4 class="font-title-md text-title-md font-semibold text-on-surface mt-1">MongoDB Aggregation Pipelines</h4>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span>Oct 19, 2024 • 8:30 PM</span>
+<span class="font-medium text-secondary">Logged 8:48 PM</span>
+</div>
+<p class="font-caption text-caption text-outline bg-surface-container-low p-2 rounded">
+          Remarks: Notified mentor prior regarding broadband latency issues.
+        </p>
+</div>
+<!-- Session Card 35 -->
+<div class="p-space-md rounded-lg bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-start justify-between">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm font-semibold text-primary">#35</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+            Unexcused Absent
+          </span>
+</div>
+<h4 class="font-title-md text-title-md font-semibold text-on-surface mt-1">CSS Architecture &amp; Tailwind Deep Dive</h4>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span>Oct 05, 2024 • 8:30 PM</span>
+<span class="font-medium text-error">0 min logged</span>
+</div>
+<p class="font-caption text-caption text-outline bg-surface-container-low p-2 rounded">
+          Remarks: Absence recorded. Class video playback completed 48 hrs later.
+        </p>
+</div>
+</div>
+<!-- Table Pagination Footer -->
+<div class="p-space-md bg-surface-container-low/40 flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+<div class="font-caption text-caption">
+        Showing <strong class="text-on-surface">1 - 5</strong> of <strong class="text-on-surface">42</strong> completed sessions
+      </div>
+<div class="flex items-center gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-colors disabled:opacity-50" disabled="">
+          Previous
+        </button>
+<button class="w-8 h-8 rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold flex items-center justify-center">
+          1
+        </button>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center justify-center">
+          2
+        </button>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center justify-center">
+          3
+        </button>
+<span class="px-1 text-outline">...</span>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center justify-center">
+          9
+        </button>
+<button class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-colors">
+          Next
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Modal for Leave Request (Controlled via minimal inline JS) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200" id="leaveModal">
+<div class="bg-surface-container-lowest rounded-xl max-w-lg w-full mx-space-md p-space-lg shadow-xl relative transform scale-95 transition-transform duration-200" id="leaveModalDialog">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="p-1.5 rounded-lg bg-surface-container text-primary">
+<span class="material-symbols-outlined text-[20px]">calendar_month</span>
+</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Apply for Leave of Absence</h3>
+</div>
+<button class="p-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" id="closeLeaveModal">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm mb-space-md">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Student &amp; Course Enrolled</label>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-body-sm font-body-sm font-medium text-on-surface">
+            Ariful Islam (SS-84920) • Full Stack MERN (#SS-MERN-102)
+          </div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Session Date</label>
+<input class="w-full p-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/20" type="date" value="2024-10-26"/>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Leave Category</label>
+<select class="w-full p-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none cursor-pointer">
+<option>Medical Necessity</option>
+<option>Official / University Exam</option>
+<option>Family Emergency</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Detailed Reason &amp; Reference</label>
+<textarea class="w-full p-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/20" placeholder="State reason and commitment to review class recordings..." rows="3"></textarea>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" id="cancelLeaveBtn">
+          Cancel
+        </button>
+<button class="px-space-md py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors shadow-sm" id="submitLeaveBtn">
+          Submit for Review
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Logic Hook -->
+<script>
+    (function initAttendanceInteractions() {
+      const openBtn = document.getElementById('openLeaveModal');
+      const closeBtn = document.getElementById('closeLeaveModal');
+      const cancelBtn = document.getElementById('cancelLeaveBtn');
+      const submitBtn = document.getElementById('submitLeaveBtn');
+      const modal = document.getElementById('leaveModal');
+      const dialog = document.getElementById('leaveModalDialog');
+
+      function openModal() {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        dialog.classList.remove('scale-95');
+        dialog.classList.add('scale-100');
+      }
+
+      function closeModal() {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        dialog.classList.remove('scale-100');
+        dialog.classList.add('scale-95');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          submitBtn.textContent = 'Submitted ✓';
+          submitBtn.classList.add('bg-tertiary');
+          setTimeout(() => {
+            closeModal();
+            submitBtn.textContent = 'Submit for Review';
+            submitBtn.classList.remove('bg-tertiary');
+          }, 700);
+        });
+      }
+
+      // Simple Table Search Micro-interaction
+      const searchInput = document.getElementById('sessionSearch');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const query = e.target.value.toLowerCase();
+          const rows = document.querySelectorAll('tbody tr');
+          rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+          });
+        });
+      }
+    })();
+  </script>
+</div></main></div>
+</body></html>
