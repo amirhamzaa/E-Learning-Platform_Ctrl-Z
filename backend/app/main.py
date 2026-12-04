@@ -1,16 +1,23 @@
+
 """
 FastAPI Application Entry Point
 Configures middleware, exception handlers, lifespans, and API routers
 """
 
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+
 from app.core.config import settings
 from app.database.sql import create_all_tables
+
+# API Routers
 from app.routes.auth import router as auth_router
+from app.routes.category import router as category_router
+from app.routes.course import router as course_router
 
 
 @asynccontextmanager
@@ -24,7 +31,6 @@ async def lifespan(app: FastAPI):
     yield
 
 
-
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Enterprise-grade User Authentication API for Shikhbe Shobai LMS using FastAPI, JWT, and MySQL.",
@@ -34,6 +40,7 @@ app = FastAPI(
     redoc_url="/redoc",
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
 )
+
 
 # Configure Cross-Origin Resource Sharing (CORS)
 app.add_middleware(
@@ -65,14 +72,16 @@ async def custom_http_exception_handler(request: Request, exc: HTTPException):
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Format Pydantic schema validation errors cleanly."""
     formatted_errors = []
+
     for err in exc.errors():
-        field = " -> ".join(str(loc) for loc in err.get("loc", []) if loc != "body")
+        field = " -> ".join(
+            str(loc) for loc in err.get("loc", []) if loc != "body"
+        )
         msg = err.get("msg", "Validation error")
         formatted_errors.append(f"{field}: {msg}" if field else msg)
 
     summary_msg = "; ".join(formatted_errors) or "Invalid request parameters"
 
-    # Use 422 Unprocessable Content
     return JSONResponse(
         status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
         content={
@@ -119,5 +128,7 @@ async def health_check():
     }
 
 
-# Include Authentication API Router
+# Include API Routers
 app.include_router(auth_router, prefix=settings.API_V1_STR)
+app.include_router(category_router, prefix=settings.API_V1_STR)
+app.include_router(course_router, prefix=settings.API_V1_STR)

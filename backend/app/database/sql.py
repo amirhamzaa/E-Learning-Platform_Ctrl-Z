@@ -1,21 +1,36 @@
-'''SQLModel based MySQL database layer
+
+"""
+SQLModel based MySQL database layer
 
 Provides:
-- Async engine using the MYSQL_URL from settings (mysql+asyncmy)
+- Async engine using the MYSQL_URL from settings
 - Async session dependency for FastAPI
-- Declarative SQLModel table models for User and OTPCode
-- Helper to create tables on startup (dev mode)
-'''
+- Database models for User, OTPCode, Category and Course
+- Helper to create tables on startup (development mode)
+"""
 
 from datetime import datetime
 from typing import Optional, AsyncGenerator
 
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncEngine, async_sessionmaker
+from sqlalchemy.ext.asyncio import (
+    create_async_engine,
+    AsyncEngine,
+    async_sessionmaker,
+)
+
 from sqlmodel import Field, SQLModel
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 # ---------------------------------------------------------------------------
-# Models
+# Import Models
+# ---------------------------------------------------------------------------
+
+from app.models.category import Category
+from app.models.course import Course
+
+
+# ---------------------------------------------------------------------------
+# User Model
 # ---------------------------------------------------------------------------
 
 class User(SQLModel, table=True):
@@ -33,6 +48,10 @@ class User(SQLModel, table=True):
     updated_at: datetime = Field(default_factory=datetime.utcnow, nullable=False)
 
 
+# ---------------------------------------------------------------------------
+# OTP Code Model
+# ---------------------------------------------------------------------------
+
 class OTPCode(SQLModel, table=True):
     __tablename__ = "otp_codes"
 
@@ -48,9 +67,7 @@ class OTPCode(SQLModel, table=True):
 
 
 # ---------------------------------------------------------------------------
-# Engine & session handling
-# Engine is intentionally a module-level singleton so that tests can
-# replace it via `app.database.sql.engine = <test_engine>` before import.
+# Engine & Session Handling
 # ---------------------------------------------------------------------------
 
 _engine: Optional[AsyncEngine] = None
@@ -59,36 +76,62 @@ _session_factory: Optional[async_sessionmaker] = None
 
 def _get_engine() -> AsyncEngine:
     """Return (and lazily create) the async engine from current settings."""
+
     global _engine, _session_factory
+
     if _engine is None:
         from app.core.config import settings
-        _engine = create_async_engine(settings.MYSQL_URL, echo=False, future=True)
-        _session_factory = async_sessionmaker(_engine, class_=AsyncSession, expire_on_commit=False)
+
+        _engine = create_async_engine(
+            settings.MYSQL_URL,
+            echo=False,
+            future=True,
+        )
+
+        _session_factory = async_sessionmaker(
+            _engine,
+            class_=AsyncSession,
+            expire_on_commit=False,
+        )
+
     return _engine
 
 
 def _get_session_factory() -> async_sessionmaker:
-    _get_engine()  # ensure initialized
+    """Initialize and return the async session factory."""
+
+    _get_engine()
+
     return _session_factory  # type: ignore[return-value]
 
 
 async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
-    """FastAPI dependency that yields an async session."""
+    """FastAPI dependency that yields an async database session."""
+
     factory = _get_session_factory()
+
     async with factory() as session:
         yield session
 
 
 async def create_all_tables() -> None:
-    """Create all SQLModel tables. For development; use Alembic in production."""
+    """Create all registered SQLModel tables."""
+
     engine = _get_engine()
+
     async with engine.begin() as conn:
         await conn.run_sync(SQLModel.metadata.create_all)
 
 
 def override_engine(engine: AsyncEngine) -> None:
-    """Replace the engine and session factory (for testing)."""
-    global _engine, _session_factory
-    _engine = engine
-    _session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    """Replace the engine and session factory for testing."""
 
+    global _engine, _session_factory
+
+    _engine = engine
+
+    _session_factory = async_sessionmaker(
+        engine,
+        class_=AsyncSession,
+        expire_on_commit=False,
+    )
