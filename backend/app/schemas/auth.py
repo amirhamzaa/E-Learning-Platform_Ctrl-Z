@@ -66,6 +66,18 @@ class UserResponse(BaseModel):
     role: str = "user"
     is_active: bool = True
     is_verified: bool = False
+    phone: Optional[str] = None
+    bio: Optional[str] = None
+    institution: Optional[str] = None
+    address: Optional[str] = None
+    date_of_birth: Optional[str] = None
+    gender: Optional[str] = None
+    headline: Optional[str] = None
+    linkedin_url: Optional[str] = None
+    github_url: Optional[str] = None
+    portfolio_url: Optional[str] = None
+    facebook_url: Optional[str] = None
+    avatar_url: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
@@ -77,6 +89,41 @@ class UserResponse(BaseModel):
     model_config = {
         "from_attributes": True,
     }
+
+
+class UserProfileUpdate(BaseModel):
+    full_name: Optional[str] = Field(None, min_length=2, max_length=100)
+    phone: Optional[str] = Field(None, max_length=40)
+    bio: Optional[str] = Field(None, max_length=2000)
+    institution: Optional[str] = Field(None, max_length=255)
+    address: Optional[str] = Field(None, max_length=500)
+    date_of_birth: Optional[str] = Field(None, max_length=40)
+    gender: Optional[str] = Field(None, max_length=40)
+    headline: Optional[str] = Field(None, max_length=255)
+    linkedin_url: Optional[str] = Field(None, max_length=500)
+    github_url: Optional[str] = Field(None, max_length=500)
+    portfolio_url: Optional[str] = Field(None, max_length=500)
+    facebook_url: Optional[str] = Field(None, max_length=500)
+    avatar_url: Optional[str] = None
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., min_length=1)
+    new_password: str = Field(..., min_length=8)
+    confirm_password: str = Field(..., min_length=8)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, v: str) -> str:
+        if len(v) < 8 or not re.search(r"[A-Za-z]", v) or not re.search(r"\d", v):
+            raise ValueError("New password must be at least 8 characters and include a letter and a number.")
+        return v
+
+    @model_validator(mode="after")
+    def check_match(self) -> "ChangePasswordRequest":
+        if self.new_password != self.confirm_password:
+            raise ValueError("New password and confirmation do not match.")
+        return self
 
 
 class SendOtpRequest(BaseModel):

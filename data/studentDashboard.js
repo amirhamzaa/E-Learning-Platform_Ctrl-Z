@@ -93,7 +93,7 @@ export const STUDENT_SIDEBAR_ITEMS = [
     id: "profile-settings",
     label: "Profile Settings",
     icon: "settings",
-    href: "#welcome-bar",
+    href: "/profile-settings",
   },
 ];
 

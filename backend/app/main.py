@@ -9,16 +9,22 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.core.config import settings
-from app.database.sql import create_all_tables
+from app.database.sql import _get_session_factory, create_all_tables
 from app.routes.auth import router as auth_router
+from app.routes.courses import router as courses_router
+from app.services.course_service import seed_demo_course_if_empty
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Lifecycle events: create MySQL tables on startup."""
+    """Lifecycle events: create MySQL tables and seed demo course on startup."""
     try:
         await create_all_tables()
         print("[DATABASE] MySQL tables initialized successfully.")
+        factory = _get_session_factory()
+        async with factory() as session:
+            await seed_demo_course_if_empty(session)
+        print("[DATABASE] Demo course verified/seeded.")
     except Exception as exc:
         print(f"[DATABASE] MySQL connection notice: {exc}")
     yield
@@ -87,6 +93,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
     """Catch unhandled server errors without leaking internals."""
+    import traceback
+    traceback.print_exc()
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={
@@ -119,5 +127,6 @@ async def health_check():
     }
 
 
-# Include Authentication API Router
+# Include API Routers
 app.include_router(auth_router, prefix=settings.API_V1_STR)
+app.include_router(courses_router, prefix=settings.API_V1_STR)

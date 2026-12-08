@@ -1,11 +1,11 @@
-import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
+import { StudentProfileSettingsView } from "@/components/student/StudentProfileSettingsView";
 
 export const metadata = {
-  title: "Profile Settings | Shikhbe Shobai",
+  title: "Student Profile Settings | Shikhbe Shobai LMS",
   description:
-    "Manage faculty account details, teaching credentials, security & 2FA, notification channels, and payout methods.",
+    "Manage your student profile, academic preferences, password security, and notification settings.",
 };
 
 export default function ProfileSettingsPage() {
-  return <ProfileSettingsView />;
+  return <StudentProfileSettingsView />;
 }

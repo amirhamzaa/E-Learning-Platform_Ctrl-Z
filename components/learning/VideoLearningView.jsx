@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -46,7 +47,9 @@ import {
   VIDEO_LESSON_INFO,
   VIDEO_RESOURCES,
 } from "@/data/videoLearning";
+import { LessonVideoPlayer } from "@/components/courses/LessonVideoPlayer";
 import { PortalShell } from "@/components/dashboard/PortalShell";
+import { fetchCourseById, fetchCourses } from "@/lib/courses";
 
 const PLAYBACK_SPEEDS = ["0.75x", "1x", "1.25x", "1.5x", "2x"];
 const RESOLUTIONS = ["1080p HD", "720p HD", "480p"];
@@ -58,6 +61,11 @@ function formatClock(totalSeconds) {
 }
 
 export function VideoLearningView() {
+  const searchParams = useSearchParams();
+  const courseIdParam = searchParams.get("courseId");
+  const [activeCourse, setActiveCourse] = useState(null);
+  const [availableCourses, setAvailableCourses] = useState([]);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(VIDEO_LESSON_INFO.initialSeconds);
   const [muted, setMuted] = useState(false);
@@ -77,6 +85,36 @@ export function VideoLearningView() {
   const [upvotedIds, setUpvotedIds] = useState([]);
   const [newQuestion, setNewQuestion] = useState("");
   const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    async function loadCourseData() {
+      const all = await fetchCourses();
+      if (!mounted) return;
+      setAvailableCourses(all);
+
+      let chosen = null;
+      if (courseIdParam) {
+        chosen =
+          all.find((c) => String(c.id) === String(courseIdParam)) ||
+          (await fetchCourseById(courseIdParam));
+      }
+      if (!chosen && all.length > 0) {
+        chosen = all[0];
+      }
+      if (chosen && mounted) {
+        setActiveCourse(chosen);
+        if (chosen.lessons && chosen.lessons.length > 0) {
+          setActiveLessonId(String(chosen.lessons[0].id));
+          setOpenModules([chosen.lessons[0].module_title || "m1"]);
+        }
+      }
+    }
+    loadCourseData();
+    return () => {
+      mounted = false;
+    };
+  }, [courseIdParam]);
 
   useEffect(() => {
     if (!isPlaying) return undefined;
@@ -115,15 +153,55 @@ export function VideoLearningView() {
     }
   };
 
+  const dynamicLessons = useMemo(
+    () => (activeCourse?.lessons ? activeCourse.lessons : []),
+    [activeCourse]
+  );
+
+  const activeDynamicLesson = useMemo(() => {
+    if (dynamicLessons.length === 0) return null;
+    return (
+      dynamicLessons.find((l) => String(l.id) === String(activeLessonId)) ||
+      dynamicLessons[0]
+    );
+  }, [dynamicLessons, activeLessonId]);
+
+  const dynamicModules = useMemo(() => {
+    if (dynamicLessons.length === 0) return VIDEO_CURRICULUM_MODULES;
+    const grouped = new Map();
+    dynamicLessons.forEach((lesson) => {
+      const modTitle = lesson.module_title || "Module 1: Core Lessons";
+      if (!grouped.has(modTitle)) {
+        grouped.set(modTitle, []);
+      }
+      grouped.get(modTitle).push({
+        id: String(lesson.id),
+        title: lesson.title,
+        duration: lesson.duration_label || "15:00",
+        status: "available",
+        video_type: lesson.video_type,
+        video_url: lesson.video_url,
+      });
+    });
+
+    return Array.from(grouped.entries()).map(([modTitle, lessons]) => ({
+      id: modTitle,
+      title: modTitle,
+      meta: `${lessons.length} Lesson${lessons.length > 1 ? "s" : ""}`,
+      status: "active",
+      lessons,
+    }));
+  }, [dynamicLessons]);
+
   const filteredModules = useMemo(() => {
     const q = curriculumSearch.trim().toLowerCase();
-    if (!q) return VIDEO_CURRICULUM_MODULES;
-    return VIDEO_CURRICULUM_MODULES.filter(
+    if (!q) return dynamicModules;
+    return dynamicModules.filter(
       (mod) =>
         mod.title.toLowerCase().includes(q) ||
         mod.lessons.some((l) => l.title.toLowerCase().includes(q))
     );
-  }, [curriculumSearch]);
+  }, [curriculumSearch, dynamicModules]);
 
   const handleMarkComplete = () => {
     if (!completedLessons.includes(activeLessonId)) {
@@ -185,17 +263,19 @@ export function VideoLearningView() {
             Courses
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-outline shrink-0" aria-hidden="true" />
-          <span className="truncate max-w-[140px]">{VIDEO_LESSON_INFO.courseTitle}</span>
+          <span className="truncate max-w-[140px]">
+            {activeCourse?.title || VIDEO_LESSON_INFO.courseTitle}
+          </span>
           <ChevronRight className="w-3.5 h-3.5 text-outline shrink-0" aria-hidden="true" />
           <span className="hidden md:inline truncate max-w-[160px]">
-            {VIDEO_LESSON_INFO.moduleTitle}
+            {activeDynamicLesson?.module_title || VIDEO_LESSON_INFO.moduleTitle}
           </span>
           <ChevronRight
             className="hidden md:inline w-3.5 h-3.5 text-outline shrink-0"
             aria-hidden="true"
           />
           <span className="font-label-sm text-label-sm font-semibold text-primary truncate max-w-[240px]">
-            {VIDEO_LESSON_INFO.shortTitle}
+            {activeDynamicLesson?.title || VIDEO_LESSON_INFO.shortTitle}
           </span>
         </nav>
 
@@ -246,7 +326,51 @@ export function VideoLearningView() {
           } p-4 lg:p-6 flex flex-col gap-6 min-w-0`}
         >
           {/* High Fidelity Video Player Wrapper */}
-          <div className="relative w-full rounded-2xl overflow-hidden bg-inverse-surface shadow-xl flex flex-col aspect-video select-none group">
+          {activeDynamicLesson ? (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-caption text-caption font-semibold uppercase shrink-0">
+                    {activeDynamicLesson.video_type}
+                  </span>
+                  <h1 className="font-title-md text-title-md font-bold text-on-surface truncate">
+                    {activeDynamicLesson.title}
+                  </h1>
+                </div>
+                {availableCourses.length > 1 && (
+                  <select
+                    aria-label="Switch course"
+                    value={activeCourse?.id || ""}
+                    onChange={(e) => {
+                      const next = availableCourses.find(
+                        (c) => String(c.id) === String(e.target.value)
+                      );
+                      if (next) {
+                        setActiveCourse(next);
+                        if (next.lessons?.length) {
+                          setActiveLessonId(String(next.lessons[0].id));
+                          setOpenModules([next.lessons[0].module_title || "m1"]);
+                        }
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm"
+                  >
+                    {availableCourses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              <LessonVideoPlayer
+                videoType={activeDynamicLesson.video_type}
+                videoUrl={activeDynamicLesson.video_url}
+                title={activeDynamicLesson.title}
+              />
+            </div>
+          ) : (
+            <div className="relative w-full rounded-2xl overflow-hidden bg-inverse-surface shadow-xl flex flex-col aspect-video select-none group">
             <Image
               src={VIDEO_LESSON_INFO.videoBackground}
               alt="Code editor video lecture screen"
@@ -422,6 +546,7 @@ export function VideoLearningView() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Under-Video Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-lowest shadow-sm">
@@ -538,85 +663,34 @@ export function VideoLearningView() {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-title-md text-title-md font-bold text-on-surface">
-                          {VIDEO_LESSON_INFO.instructor.name}
+                          {activeCourse?.instructor_name || VIDEO_LESSON_INFO.instructor.name}
                         </h3>
                         <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
                           {VIDEO_LESSON_INFO.instructor.badge}
                         </span>
                       </div>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">
-                        {VIDEO_LESSON_INFO.instructor.subtitle}
+                        {activeCourse?.category || VIDEO_LESSON_INFO.instructor.subtitle}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 self-start sm:self-auto">
                     <BadgeCheck className="w-5 h-5 text-tertiary" aria-hidden="true" />
                     <span className="font-caption text-caption text-tertiary font-semibold uppercase tracking-wider">
-                      Verified MERN Curriculum
+                      Verified Curriculum
                     </span>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-3">
                   <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">
-                    {VIDEO_LESSON_INFO.overviewHeading}
+                    {activeDynamicLesson?.title || VIDEO_LESSON_INFO.overviewHeading}
                   </h2>
                   <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                    {VIDEO_LESSON_INFO.overviewBody}
+                    {activeDynamicLesson?.description ||
+                      activeCourse?.description ||
+                      VIDEO_LESSON_INFO.overviewBody}
                   </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {VIDEO_LESSON_INFO.takeaways.map((card) => (
-                    <div
-                      key={card.title}
-                      className="p-4 rounded-xl bg-surface-container flex flex-col gap-2"
-                    >
-                      <div
-                        className={`flex items-center gap-2 ${card.tone} font-semibold font-title-md text-title-md`}
-                      >
-                        {card.icon === "shield" ? (
-                          <Shield className="w-5 h-5" aria-hidden="true" />
-                        ) : card.icon === "sync" ? (
-                          <RefreshCw className="w-5 h-5" aria-hidden="true" />
-                        ) : (
-                          <KeyRound className="w-5 h-5" aria-hidden="true" />
-                        )}
-                        <span>{card.title}</span>
-                      </div>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">
-                        {card.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
-                      <Terminal className="w-4 h-4 text-primary" aria-hidden="true" />
-                      Next.js Route Handler Implementation (/api/auth/refresh/route.js)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyCode}
-                      className="inline-flex items-center gap-1 text-caption font-caption text-primary hover:text-primary-container font-semibold transition-colors"
-                    >
-                      {copiedCode ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
-                          <span className="text-tertiary">Copied!</span>
-                        </>
-                      ) : (
-                        <span>Copy Code</span>
-                      )}
-                    </button>
-                  </div>
-                  <div className="rounded-xl overflow-hidden bg-inverse-surface text-inverse-on-surface font-mono text-caption p-4 shadow-inner">
-                    <pre className="overflow-x-auto leading-relaxed">
-                      <code>{VIDEO_LESSON_INFO.codeSnippet}</code>
-                    </pre>
-                  </div>
                 </div>
               </div>
             )}

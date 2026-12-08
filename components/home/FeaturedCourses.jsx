@@ -1,18 +1,68 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Clock, Star } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { COURSE_TRACK_FILTERS, FEATURED_COURSES } from "@/data/homepage";
 import { Container } from "@/components/ui/Container";
+import { fetchCourses } from "@/lib/courses";
 
 export function FeaturedCourses() {
   const [activeTrack, setActiveTrack] = useState("All Tracks");
+  const [liveCourses, setLiveCourses] = useState([]);
+
+  useEffect(() => {
+    fetchCourses().then((list) => {
+      if (Array.isArray(list)) {
+        setLiveCourses(list);
+      }
+    });
+  }, []);
+
+  const mappedLiveCourses = useMemo(
+    () =>
+      liveCourses.map((c) => ({
+        id: `live-${c.id}`,
+        courseId: c.id,
+        slug: c.slug,
+        track: c.category || "Web & Software Dev",
+        thumbnail: c.thumbnail_url || "/images/video-learn-screen.jpg",
+        thumbnailAlt: c.title,
+        badges: [
+          { label: c.category || "Course", variant: "primary" },
+          { label: `${c.lessons?.length || 0} Videos`, variant: "secondary" },
+        ],
+        duration: `${c.lessons?.length || 0} Lessons`,
+        title: c.title,
+        instructorAvatar: "/images/header-avatar.jpg",
+        instructorAvatarAlt: c.instructor_name || "Instructor",
+        instructorName: c.instructor_name || "Engr. Tanvir Hasan",
+        rating: "5.0",
+        reviewsCount: "New",
+        originalPrice: "",
+        price: c.is_free ? "Free" : `৳${c.price}`,
+        href: `/video-learning?courseId=${c.id}`,
+        ctaLabel: "Watch Course",
+      })),
+    [liveCourses]
+  );
+
+  const combinedCourses = useMemo(
+    () => [...mappedLiveCourses, ...FEATURED_COURSES],
+    [mappedLiveCourses]
+  );
 
   const filteredCourses =
     activeTrack === "All Tracks"
-      ? FEATURED_COURSES
-      : FEATURED_COURSES.filter((course) => course.track === activeTrack);
+      ? combinedCourses
+      : combinedCourses.filter(
+          (course) =>
+            course.track === activeTrack ||
+            (course.track &&
+              activeTrack &&
+              course.track.toLowerCase().includes(activeTrack.toLowerCase().split(" ")[0]))
+        );
 
   return (
     <section
@@ -98,12 +148,12 @@ export function FeaturedCourses() {
                   </div>
 
                   <h3 className="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-bold line-clamp-2">
-                    <a
-                      href="#upcoming-batches"
+                    <Link
+                      href={course.href || "#upcoming-batches"}
                       data-path={`/courses/${course.slug}`}
                     >
                       {course.title}
-                    </a>
+                    </Link>
                   </h3>
 
                   {/* Instructor info */}
@@ -144,13 +194,13 @@ export function FeaturedCourses() {
                       {course.price}
                     </span>
                   </div>
-                  <a
-                    href="#upcoming-batches"
+                  <Link
+                    href={course.href || "#upcoming-batches"}
                     data-path={`/courses/${course.slug}`}
                     className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm"
                   >
-                    Enroll Now
-                  </a>
+                    {course.ctaLabel || "Enroll Now"}
+                  </Link>
                 </div>
               </div>
             </article>

@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SITE_ASSETS } from "@/data/homepage";
+import { logoutUser } from "@/lib/auth";
+import { useAuthUser } from "@/lib/useAuthUser";
 
 const PORTAL_NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: "dashboard", href: "/student/dashboard" },
@@ -94,6 +96,17 @@ export function PortalShell({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const authUser = useAuthUser();
+  const displayUserName =
+    userName === "Student Learner" && authUser?.full_name
+      ? authUser.full_name
+      : userName;
+  const displayUserMeta =
+    userMeta === "ID: SS-84920" && authUser?.email ? authUser.email : userMeta;
+  const displayUserAvatar =
+    userAvatar === "/images/header-avatar.jpg" && authUser?.avatar_url
+      ? authUser.avatar_url
+      : userAvatar;
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -195,13 +208,14 @@ export function PortalShell({
       </div>
 
       <div className="p-space-md">
-        <Link
-          href="/login"
-          className="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
+        <button
+          type="button"
+          onClick={() => logoutUser()}
+          className="w-full flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
         >
           <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>Logout</span>
-        </Link>
+        </button>
       </div>
     </>
   );
@@ -283,7 +297,7 @@ export function PortalShell({
 
             <Link href="/profile-settings" className="flex items-center gap-space-xs">
               <Image
-                src={userAvatar}
+                src={displayUserAvatar}
                 alt="Profile"
                 width={32}
                 height={32}
@@ -291,10 +305,10 @@ export function PortalShell({
               />
               <div className="hidden md:flex flex-col text-left">
                 <span className="font-label-md text-label-md text-on-surface font-semibold leading-tight">
-                  {userName}
+                  {displayUserName}
                 </span>
                 <span className="font-caption text-caption text-secondary font-medium">
-                  {userMeta}
+                  {displayUserMeta}
                 </span>
               </div>
             </Link>

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NAV_LINKS, SITE_ASSETS } from "@/data/homepage";
+import { useAuthUser } from "@/lib/useAuthUser";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const authUser = useAuthUser();
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -87,20 +89,31 @@ export function Header() {
           </form>
 
           <div className="flex items-center gap-space-sm">
-            <Link
-              href="/login"
-              data-path="/login"
-              className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              data-path="/register"
-              className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
-            >
-              Register
-            </Link>
+            {authUser ? (
+              <Link
+                href="/student/dashboard"
+                className="hidden sm:inline-flex items-center gap-2 px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
+              >
+                <span>{authUser.full_name}</span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  data-path="/login"
+                  className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  data-path="/register"
+                  className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
+                >
+                  Register
+                </Link>
+              </>
+            )}
             <Link href="/student/dashboard" aria-label="Student Dashboard">
               <Image
                 src={SITE_ASSETS.headerAvatar}

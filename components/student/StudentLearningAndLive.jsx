@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SECONDARY_COURSES } from "@/data/studentDashboard";
+import { fetchCourses } from "@/lib/courses";
 
 const INITIAL_COUNTDOWN_SECONDS = 2 * 3600 + 37 * 60 + 42; // 02:37:42
 
@@ -33,6 +35,11 @@ function splitCountdown(totalSeconds) {
 export function StudentLearningAndLive() {
   const [secondsLeft, setSecondsLeft] = useState(INITIAL_COUNTDOWN_SECONDS);
   const [actionHint, setActionHint] = useState(null);
+  const [publishedCourses, setPublishedCourses] = useState([]);
+
+  useEffect(() => {
+    fetchCourses().then((list) => setPublishedCourses(list));
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -204,6 +211,48 @@ export function StudentLearningAndLive() {
           >
             {actionHint}
           </p>
+        )}
+
+        {/* Admin Published & Demo Video Courses */}
+        {publishedCourses.length > 0 && (
+          <div className="flex flex-col gap-space-sm pt-2">
+            <div className="flex items-center justify-between">
+              <h3 className="font-title-md text-title-md text-on-surface font-bold">
+                Available Video Courses ({publishedCourses.length})
+              </h3>
+              <Link
+                href="/courses"
+                className="font-label-sm text-label-sm text-primary font-semibold hover:underline"
+              >
+                Browse All
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+              {publishedCourses.map((course) => (
+                <Link
+                  key={course.id}
+                  href={`/video-learning?courseId=${course.id}`}
+                  className="p-space-md bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-3 group"
+                >
+                  <div className="min-w-0">
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-caption text-[11px] font-semibold mb-1">
+                      {course.lessons?.length || 0} Video Lessons
+                    </span>
+                    <p className="font-label-md text-label-md text-on-surface font-bold truncate group-hover:text-primary transition-colors">
+                      {course.title}
+                    </p>
+                    <p className="font-caption text-caption text-on-surface-variant truncate">
+                      {course.instructor_name}
+                    </p>
+                  </div>
+                  <PlayCircle
+                    className="w-8 h-8 text-primary shrink-0 group-hover:scale-105 transition-transform"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
         )}
       </div>
 

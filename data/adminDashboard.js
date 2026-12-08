@@ -13,7 +13,7 @@ export const ADMIN_MAIN_NAV_ITEMS = [
     icon: "school",
     href: "#approval-queue",
   },
-  { id: "courses", label: "Courses", icon: "menu_book", href: "#kpi-bento" },
+  { id: "courses", label: "Courses", icon: "menu_book", href: "/admin/courses" },
   {
     id: "course-approvals",
     label: "Course Approvals",

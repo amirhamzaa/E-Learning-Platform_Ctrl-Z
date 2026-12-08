@@ -25,6 +25,8 @@ import {
 import { useEffect, useState } from "react";
 import { SITE_ASSETS } from "@/data/homepage";
 import { STUDENT_PROFILE, STUDENT_SIDEBAR_ITEMS } from "@/data/studentDashboard";
+import { logoutUser } from "@/lib/auth";
+import { useAuthUser } from "@/lib/useAuthUser";
 
 function renderSidebarIcon(icon) {
   const iconClass = "w-5 h-5 shrink-0";
@@ -65,6 +67,7 @@ function renderSidebarIcon(icon) {
 export function StudentDashboardShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const authUser = useAuthUser();
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -163,14 +166,15 @@ export function StudentDashboardShell({ children }) {
 
       {/* Bottom Logout Action */}
       <div className="p-space-md">
-        <Link
-          href="/login"
+        <button
+          type="button"
+          onClick={() => logoutUser()}
           data-path="login"
-          className="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
+          className="w-full flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
         >
           <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>Logout</span>
-        </Link>
+        </button>
       </div>
     </>
   );
@@ -252,13 +256,13 @@ export function StudentDashboardShell({ children }) {
               />
             </a>
 
-            <a
-              href="#welcome-bar"
+            <Link
+              href="/profile-settings"
               data-path="profile-settings"
               className="flex items-center gap-space-xs"
             >
               <Image
-                src={STUDENT_PROFILE.avatar}
+                src={authUser?.avatar_url || STUDENT_PROFILE.avatar}
                 alt="Profile"
                 width={32}
                 height={32}
@@ -266,13 +270,13 @@ export function StudentDashboardShell({ children }) {
               />
               <div className="hidden md:flex flex-col text-left">
                 <span className="font-label-md text-label-md text-on-surface font-semibold leading-tight">
-                  {STUDENT_PROFILE.roleLabel}
+                  {authUser?.full_name || STUDENT_PROFILE.roleLabel}
                 </span>
                 <span className="font-caption text-caption text-secondary font-medium">
-                  {STUDENT_PROFILE.studentId}
+                  {authUser?.email || STUDENT_PROFILE.studentId}
                 </span>
               </div>
-            </a>
+            </Link>
           </div>
         </header>
 
