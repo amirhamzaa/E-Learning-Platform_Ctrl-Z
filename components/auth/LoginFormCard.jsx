@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowRight,
   BadgeCheck,
+  CheckCircle2,
   Eye,
   EyeOff,
   HelpCircle,
@@ -15,11 +16,13 @@ import {
   Lock,
   Shield,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginUser } from "@/lib/api";
 import { LOGIN_TRUST_INDICATORS } from "@/data/auth";
 import { SITE_ASSETS } from "@/data/homepage";
+import { loginUser } from "@/lib/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STUDENT_ID_PATTERN = /^SS-\d{4,8}$/i;
@@ -87,6 +90,7 @@ export function LoginFormCard() {
     setIsSubmitting(true);
 
     try {
+<<<<<<< HEAD
       const response = await loginUser(identifier.trim(), password);
       setIsSubmitting(false);
       const searchParams = new URLSearchParams(window.location.search);
@@ -114,6 +118,29 @@ export function LoginFormCard() {
       } else {
         setStatusNotice(msg);
       }
+=======
+      const response = await loginUser({
+        email: identifier.trim().toLowerCase(),
+        password,
+      });
+
+      const user = response.data?.user;
+      setStatusNotice({
+        type: "success",
+        message: `Welcome back, ${user?.full_name || "Learner"}! Redirecting to student dashboard...`,
+      });
+
+      setTimeout(() => {
+        router.push("/student/dashboard");
+      }, 800);
+    } catch (err) {
+      setStatusNotice({
+        type: "error",
+        message: err.message || "Failed to sign in. Please verify your credentials.",
+      });
+    } finally {
+      setIsSubmitting(false);
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
     }
   };
 
@@ -297,6 +324,10 @@ export function LoginFormCard() {
               </label>
               <Link
                 href="/forgot-password"
+<<<<<<< HEAD
+=======
+                data-path="forgot-password"
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                 className="font-label-sm text-label-sm font-semibold text-primary hover:text-secondary transition-colors"
               >
                 Forgot Password?
@@ -413,18 +444,29 @@ export function LoginFormCard() {
           </button>
         </form>
 
-        {/* Honest Frontend-Only Integration Status Notice */}
+        {/* API Response Status Notice */}
         {statusNotice && (
           <div
             role="status"
             aria-live="polite"
-            className="mt-space-md p-space-sm bg-secondary-fixed/50 text-on-secondary-fixed rounded-xl flex items-start gap-space-sm font-body-sm text-body-sm"
+            className={`mt-space-md p-space-sm rounded-xl flex items-start gap-space-sm font-body-sm text-body-sm transition-all ${
+              statusNotice.type === "error"
+                ? "bg-error/10 text-error border border-error/20"
+                : statusNotice.type === "success"
+                ? "bg-tertiary-fixed/60 text-on-tertiary-fixed border border-tertiary/20"
+                : "bg-secondary-fixed/50 text-on-secondary-fixed"
+            }`}
           >
-            <Info
-              className="w-5 h-5 text-primary shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <span>{statusNotice}</span>
+            {statusNotice.type === "error" ? (
+              <AlertCircle className="w-5 h-5 text-error shrink-0 mt-0.5" aria-hidden="true" />
+            ) : statusNotice.type === "success" ? (
+              <CheckCircle2 className="w-5 h-5 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
+            ) : (
+              <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+            )}
+            <span>
+              {typeof statusNotice === "string" ? statusNotice : statusNotice.message}
+            </span>
           </div>
         )}
 
@@ -437,6 +479,10 @@ export function LoginFormCard() {
             Don&apos;t have an enrolled profile yet?{" "}
             <Link
               href="/register"
+<<<<<<< HEAD
+=======
+              data-path="student-registration"
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
               className="font-semibold text-primary hover:text-secondary underline decoration-primary/40 underline-offset-4 transition-colors"
             >
               Register as Student
@@ -449,6 +495,10 @@ export function LoginFormCard() {
             Applying to teach?{" "}
             <Link
               href="/instructor-registration"
+<<<<<<< HEAD
+=======
+              data-path="instructor-registration"
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
               className="text-tertiary hover:text-tertiary-container font-semibold transition-colors"
             >
               Apply as Instructor

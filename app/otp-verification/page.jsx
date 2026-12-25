@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, HelpCircle, Lock, ShieldCheck } from "lucide-react";
+import { Suspense } from "react";
 import { AuthFooter } from "@/components/auth/AuthFooter";
 import { AuthHeader } from "@/components/auth/AuthHeader";
 import { OtpVerificationCard } from "@/components/auth/OtpVerificationCard";
@@ -57,7 +58,15 @@ export default function OtpVerificationPage() {
               </div>
 
               {/* Main Security Card */}
-              <OtpVerificationCard />
+              <Suspense
+                fallback={
+                  <div className="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-xl text-center py-12">
+                    <span className="font-body-md text-on-surface-variant">Loading verification form...</span>
+                  </div>
+                }
+              >
+                <OtpVerificationCard />
+              </Suspense>
 
               {/* Security Trust Guarantee Card / Footnote */}
               <div className="w-full mt-space-md bg-surface-container-low rounded-xl p-space-md shadow-sm">

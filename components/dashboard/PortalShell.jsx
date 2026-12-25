@@ -25,7 +25,12 @@ import {
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SITE_ASSETS } from "@/data/homepage";
+<<<<<<< HEAD
 import { getCurrentUser, logoutUser } from "@/lib/api";
+=======
+import { logoutUser } from "@/lib/auth";
+import { useAuthUser } from "@/lib/useAuthUser";
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 const ROLE_NAV_ITEMS = {
   student: [
@@ -93,6 +98,7 @@ export function PortalShell({
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+<<<<<<< HEAD
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
@@ -113,6 +119,19 @@ export function PortalShell({
       window.removeEventListener("storage", syncUser);
     };
   }, []);
+=======
+  const authUser = useAuthUser();
+  const displayUserName =
+    userName === "Student Learner" && authUser?.full_name
+      ? authUser.full_name
+      : userName;
+  const displayUserMeta =
+    userMeta === "ID: SS-84920" && authUser?.email ? authUser.email : userMeta;
+  const displayUserAvatar =
+    userAvatar === "/images/header-avatar.jpg" && authUser?.avatar_url
+      ? authUser.avatar_url
+      : userAvatar;
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -187,7 +206,11 @@ export function PortalShell({
       <div className="p-space-md">
         <button
           type="button"
+<<<<<<< HEAD
           onClick={handleLogout}
+=======
+          onClick={() => logoutUser()}
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
           className="w-full flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
         >
           <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -250,17 +273,32 @@ export function PortalShell({
 
           <div className="flex items-center gap-space-sm sm:gap-space-md shrink-0">
             <Link href="/profile-settings" className="flex items-center gap-space-xs">
+<<<<<<< HEAD
               <img
                 src={currentUser?.avatar_path || userAvatar}
                 alt={displayName}
+=======
+              <Image
+                src={displayUserAvatar}
+                alt="Profile"
+                width={32}
+                height={32}
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                 className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20 shrink-0"
               />
               <div className="hidden md:flex flex-col text-left">
                 <span className="font-label-md text-label-md text-on-surface font-semibold leading-tight">
+<<<<<<< HEAD
                   {displayName}
                 </span>
                 <span className="font-caption text-caption text-secondary font-medium">
                   {displayMeta}
+=======
+                  {displayUserName}
+                </span>
+                <span className="font-caption text-caption text-secondary font-medium">
+                  {displayUserMeta}
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                 </span>
               </div>
             </Link>

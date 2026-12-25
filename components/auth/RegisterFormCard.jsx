@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -18,8 +19,12 @@ import {
   User,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+<<<<<<< HEAD
 import { useRouter } from "next/navigation";
 import { registerStudent } from "@/lib/api";
+=======
+import { registerUser } from "@/lib/auth";
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BD_MOBILE_PATTERN = /^1[3-9]\d{8}$/;
@@ -194,6 +199,7 @@ export function RegisterFormCard() {
     setIsSubmitting(true);
 
     try {
+<<<<<<< HEAD
       const regResult = await registerStudent({
         full_name: fullName.trim(),
         email: email.trim().toLowerCase(),
@@ -216,6 +222,30 @@ export function RegisterFormCard() {
       setIsSubmitting(false);
       const msg = err.message || "Failed to create account. Please check your information.";
       setStatusNotice(msg);
+=======
+      await registerUser({
+        full_name: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+        confirm_password: confirmPassword,
+      });
+
+      setStatusNotice({
+        type: "success",
+        message: "Account created! A 6-digit verification code has been sent to your email. Redirecting...",
+      });
+
+      setTimeout(() => {
+        router.push(`/otp-verification?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+      }, 1000);
+    } catch (err) {
+      setStatusNotice({
+        type: "error",
+        message: err.message || "Failed to register. Please check your details and try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
     }
   };
 
@@ -321,11 +351,10 @@ export function RegisterFormCard() {
               aria-describedby={errors.fullName ? "fullName-error" : undefined}
               placeholder="e.g. Ariful Islam"
               required
-              className={`w-full pl-10 pr-space-md py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${
-                errors.fullName
+              className={`w-full pl-10 pr-space-md py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${errors.fullName
                   ? "ring-2 ring-error/40"
                   : "border border-brand-border/60 focus:border-primary-container/50"
-              }`}
+                }`}
             />
           </div>
           {errors.fullName && (
@@ -370,11 +399,10 @@ export function RegisterFormCard() {
               aria-describedby={errors.email ? "email-error" : undefined}
               placeholder="e.g. ariful@gmail.com"
               required
-              className={`w-full pl-10 pr-space-md py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${
-                errors.email
+              className={`w-full pl-10 pr-space-md py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${errors.email
                   ? "ring-2 ring-error/40"
                   : "border border-brand-border/60 focus:border-primary-container/50"
-              }`}
+                }`}
             />
           </div>
           {errors.email && (
@@ -410,11 +438,10 @@ export function RegisterFormCard() {
             </span>
           </div>
           <div
-            className={`flex rounded-lg shadow-sm overflow-hidden bg-surface-container-lowest ${
-              errors.phone
+            className={`flex rounded-lg shadow-sm overflow-hidden bg-surface-container-lowest ${errors.phone
                 ? "ring-2 ring-error/40"
                 : "border border-brand-border/60 focus-within:border-primary-container/50"
-            }`}
+              }`}
           >
             <div className="flex items-center gap-1.5 px-3 py-3 bg-surface-container-low text-on-surface select-none shrink-0">
               {/* Flag of Bangladesh SVG */}
@@ -509,11 +536,10 @@ export function RegisterFormCard() {
                 }
                 placeholder="At least 12 characters"
                 required
-                className={`w-full pl-10 pr-space-md py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${
-                  errors.password
+                className={`w-full pl-10 pr-space-md py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${errors.password
                     ? "ring-2 ring-error/40"
                     : "border border-brand-border/60 focus:border-primary-container/50"
-                }`}
+                  }`}
               />
             </div>
 
@@ -540,11 +566,10 @@ export function RegisterFormCard() {
                 {[1, 2, 3, 4].map((segment) => (
                   <div
                     key={segment}
-                    className={`h-full w-1/4 rounded-full transition-all duration-300 ${
-                      segment <= passwordStrength.score
+                    className={`h-full w-1/4 rounded-full transition-all duration-300 ${segment <= passwordStrength.score
                         ? passwordStrength.barColorClass
                         : "bg-surface-container-high"
-                    }`}
+                      }`}
                   />
                 ))}
               </div>
@@ -617,11 +642,10 @@ export function RegisterFormCard() {
                 }
                 placeholder="Re-enter password"
                 required
-                className={`w-full pl-10 pr-10 py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${
-                  errors.confirmPassword || passwordsMismatch
+                className={`w-full pl-10 pr-10 py-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:outline-none focus:bg-surface-container-low transition-all shadow-sm ${errors.confirmPassword || passwordsMismatch
                     ? "ring-2 ring-error/40"
                     : "border border-brand-border/60 focus:border-primary-container/50"
-                }`}
+                  }`}
               />
               {passwordsMatch && (
                 <Check
@@ -671,9 +695,8 @@ export function RegisterFormCard() {
               <span className="w-5 h-5 rounded bg-surface-container-low border border-outline-variant/60 peer-checked:bg-primary-container peer-checked:border-primary-container peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container/30 transition-colors flex items-center justify-center">
                 <Check
                   aria-hidden="true"
-                  className={`w-3.5 h-3.5 text-on-primary transition-opacity ${
-                    termsConsent ? "opacity-100" : "opacity-0"
-                  }`}
+                  className={`w-3.5 h-3.5 text-on-primary transition-opacity ${termsConsent ? "opacity-100" : "opacity-0"
+                    }`}
                 />
               </span>
             </span>
@@ -726,9 +749,8 @@ export function RegisterFormCard() {
             type="submit"
             disabled={isSubmitting}
             aria-busy={isSubmitting}
-            className={`w-full py-3.5 px-space-lg rounded-xl bg-primary-container text-on-primary font-title-md text-title-md font-semibold hover:bg-primary transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-space-sm group ${
-              isSubmitting ? "opacity-80 cursor-not-allowed" : ""
-            }`}
+            className={`w-full py-3.5 px-space-lg rounded-xl bg-primary-container text-on-primary font-title-md text-title-md font-semibold hover:bg-primary transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-space-sm group ${isSubmitting ? "opacity-80 cursor-not-allowed" : ""
+              }`}
           >
             {isSubmitting ? (
               <>
@@ -748,18 +770,28 @@ export function RegisterFormCard() {
         </div>
       </form>
 
-      {/* Honest Frontend-Only Integration Status Notice */}
+      {/* API Response Status Notice */}
       {statusNotice && (
         <div
           role="status"
           aria-live="polite"
-          className="mt-space-md p-space-sm bg-secondary-fixed/50 text-on-secondary-fixed rounded-xl flex items-start gap-space-sm font-body-sm text-body-sm"
+          className={`mt-space-md p-space-sm rounded-xl flex items-start gap-space-sm font-body-sm text-body-sm transition-all ${statusNotice.type === "error"
+              ? "bg-error/10 text-error border border-error/20"
+              : statusNotice.type === "success"
+                ? "bg-tertiary-fixed/60 text-on-tertiary-fixed border border-tertiary/20"
+                : "bg-secondary-fixed/50 text-on-secondary-fixed"
+            }`}
         >
-          <Info
-            className="w-5 h-5 text-primary shrink-0 mt-0.5"
-            aria-hidden="true"
-          />
-          <span>{statusNotice}</span>
+          {statusNotice.type === "error" ? (
+            <AlertCircle className="w-5 h-5 text-error shrink-0 mt-0.5" aria-hidden="true" />
+          ) : statusNotice.type === "success" ? (
+            <CheckCircle2 className="w-5 h-5 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
+          ) : (
+            <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+          )}
+          <span>
+            {typeof statusNotice === "string" ? statusNotice : statusNotice.message}
+          </span>
         </div>
       )}
 

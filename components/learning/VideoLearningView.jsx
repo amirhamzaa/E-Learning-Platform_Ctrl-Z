@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -46,12 +47,17 @@ import {
   VIDEO_LESSON_INFO,
   VIDEO_RESOURCES,
 } from "@/data/videoLearning";
+import { LessonVideoPlayer } from "@/components/courses/LessonVideoPlayer";
 import { PortalShell } from "@/components/dashboard/PortalShell";
+<<<<<<< HEAD
 import {
   fetchClassroomView,
   toggleLessonCompletion as apiToggleCompletion,
   updatePlaybackProgress as apiUpdateProgress,
 } from "@/lib/api";
+=======
+import { fetchCourseById, fetchCourses } from "@/lib/courses";
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 const PLAYBACK_SPEEDS = ["0.75x", "1x", "1.25x", "1.5x", "2x"];
 const RESOLUTIONS = ["1080p HD", "720p HD", "480p"];
@@ -63,6 +69,11 @@ function formatClock(totalSeconds) {
 }
 
 export function VideoLearningView() {
+  const searchParams = useSearchParams();
+  const courseIdParam = searchParams.get("courseId");
+  const [activeCourse, setActiveCourse] = useState(null);
+  const [availableCourses, setAvailableCourses] = useState([]);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(VIDEO_LESSON_INFO.initialSeconds);
   const [muted, setMuted] = useState(false);
@@ -84,6 +95,7 @@ export function VideoLearningView() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
+<<<<<<< HEAD
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const slug = params.get("course");
@@ -110,6 +122,36 @@ export function VideoLearningView() {
         }
       });
   }, []);
+=======
+    let mounted = true;
+    async function loadCourseData() {
+      const all = await fetchCourses();
+      if (!mounted) return;
+      setAvailableCourses(all);
+
+      let chosen = null;
+      if (courseIdParam) {
+        chosen =
+          all.find((c) => String(c.id) === String(courseIdParam)) ||
+          (await fetchCourseById(courseIdParam));
+      }
+      if (!chosen && all.length > 0) {
+        chosen = all[0];
+      }
+      if (chosen && mounted) {
+        setActiveCourse(chosen);
+        if (chosen.lessons && chosen.lessons.length > 0) {
+          setActiveLessonId(String(chosen.lessons[0].id));
+          setOpenModules([chosen.lessons[0].module_title || "m1"]);
+        }
+      }
+    }
+    loadCourseData();
+    return () => {
+      mounted = false;
+    };
+  }, [courseIdParam]);
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
   useEffect(() => {
     if (!isPlaying) return undefined;
@@ -155,15 +197,55 @@ export function VideoLearningView() {
     }
   };
 
+  const dynamicLessons = useMemo(
+    () => (activeCourse?.lessons ? activeCourse.lessons : []),
+    [activeCourse]
+  );
+
+  const activeDynamicLesson = useMemo(() => {
+    if (dynamicLessons.length === 0) return null;
+    return (
+      dynamicLessons.find((l) => String(l.id) === String(activeLessonId)) ||
+      dynamicLessons[0]
+    );
+  }, [dynamicLessons, activeLessonId]);
+
+  const dynamicModules = useMemo(() => {
+    if (dynamicLessons.length === 0) return VIDEO_CURRICULUM_MODULES;
+    const grouped = new Map();
+    dynamicLessons.forEach((lesson) => {
+      const modTitle = lesson.module_title || "Module 1: Core Lessons";
+      if (!grouped.has(modTitle)) {
+        grouped.set(modTitle, []);
+      }
+      grouped.get(modTitle).push({
+        id: String(lesson.id),
+        title: lesson.title,
+        duration: lesson.duration_label || "15:00",
+        status: "available",
+        video_type: lesson.video_type,
+        video_url: lesson.video_url,
+      });
+    });
+
+    return Array.from(grouped.entries()).map(([modTitle, lessons]) => ({
+      id: modTitle,
+      title: modTitle,
+      meta: `${lessons.length} Lesson${lessons.length > 1 ? "s" : ""}`,
+      status: "active",
+      lessons,
+    }));
+  }, [dynamicLessons]);
+
   const filteredModules = useMemo(() => {
     const q = curriculumSearch.trim().toLowerCase();
-    if (!q) return VIDEO_CURRICULUM_MODULES;
-    return VIDEO_CURRICULUM_MODULES.filter(
+    if (!q) return dynamicModules;
+    return dynamicModules.filter(
       (mod) =>
         mod.title.toLowerCase().includes(q) ||
         mod.lessons.some((l) => l.title.toLowerCase().includes(q))
     );
-  }, [curriculumSearch]);
+  }, [curriculumSearch, dynamicModules]);
 
   const handleMarkComplete = () => {
     if (!completedLessons.includes(activeLessonId)) {
@@ -228,17 +310,19 @@ export function VideoLearningView() {
             Courses
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-outline shrink-0" aria-hidden="true" />
-          <span className="truncate max-w-[140px]">{VIDEO_LESSON_INFO.courseTitle}</span>
+          <span className="truncate max-w-[140px]">
+            {activeCourse?.title || VIDEO_LESSON_INFO.courseTitle}
+          </span>
           <ChevronRight className="w-3.5 h-3.5 text-outline shrink-0" aria-hidden="true" />
           <span className="hidden md:inline truncate max-w-[160px]">
-            {VIDEO_LESSON_INFO.moduleTitle}
+            {activeDynamicLesson?.module_title || VIDEO_LESSON_INFO.moduleTitle}
           </span>
           <ChevronRight
             className="hidden md:inline w-3.5 h-3.5 text-outline shrink-0"
             aria-hidden="true"
           />
           <span className="font-label-sm text-label-sm font-semibold text-primary truncate max-w-[240px]">
-            {VIDEO_LESSON_INFO.shortTitle}
+            {activeDynamicLesson?.title || VIDEO_LESSON_INFO.shortTitle}
           </span>
         </nav>
 
@@ -289,7 +373,51 @@ export function VideoLearningView() {
           } p-4 lg:p-6 flex flex-col gap-6 min-w-0`}
         >
           {/* High Fidelity Video Player Wrapper */}
-          <div className="relative w-full rounded-2xl overflow-hidden bg-inverse-surface shadow-xl flex flex-col aspect-video select-none group">
+          {activeDynamicLesson ? (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-caption text-caption font-semibold uppercase shrink-0">
+                    {activeDynamicLesson.video_type}
+                  </span>
+                  <h1 className="font-title-md text-title-md font-bold text-on-surface truncate">
+                    {activeDynamicLesson.title}
+                  </h1>
+                </div>
+                {availableCourses.length > 1 && (
+                  <select
+                    aria-label="Switch course"
+                    value={activeCourse?.id || ""}
+                    onChange={(e) => {
+                      const next = availableCourses.find(
+                        (c) => String(c.id) === String(e.target.value)
+                      );
+                      if (next) {
+                        setActiveCourse(next);
+                        if (next.lessons?.length) {
+                          setActiveLessonId(String(next.lessons[0].id));
+                          setOpenModules([next.lessons[0].module_title || "m1"]);
+                        }
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm"
+                  >
+                    {availableCourses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              <LessonVideoPlayer
+                videoType={activeDynamicLesson.video_type}
+                videoUrl={activeDynamicLesson.video_url}
+                title={activeDynamicLesson.title}
+              />
+            </div>
+          ) : (
+            <div className="relative w-full rounded-2xl overflow-hidden bg-inverse-surface shadow-xl flex flex-col aspect-video select-none group">
             <Image
               src={VIDEO_LESSON_INFO.videoBackground}
               alt="Code editor video lecture screen"
@@ -465,6 +593,7 @@ export function VideoLearningView() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Under-Video Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-lowest shadow-sm">
@@ -540,6 +669,7 @@ export function VideoLearningView() {
 
             {/* Tab 1: Description */}
             {activeTab === "overview" && (
+<<<<<<< HEAD
               <div className="flex flex-col gap-2">
                 <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">
                   {VIDEO_LESSON_INFO.overviewHeading}
@@ -589,6 +719,204 @@ export function VideoLearningView() {
                     </button>
                   </div>
                 ))}
+=======
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-low">
+                  <div className="flex items-center gap-3">
+                    <Image
+                      src={VIDEO_LESSON_INFO.instructor.avatar}
+                      alt={VIDEO_LESSON_INFO.instructor.name}
+                      width={48}
+                      height={48}
+                      className="w-12 h-12 rounded-full object-cover shadow-sm ring-2 ring-primary-container/20"
+                    />
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-title-md text-title-md font-bold text-on-surface">
+                          {activeCourse?.instructor_name || VIDEO_LESSON_INFO.instructor.name}
+                        </h3>
+                        <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
+                          {VIDEO_LESSON_INFO.instructor.badge}
+                        </span>
+                      </div>
+                      <p className="font-body-sm text-body-sm text-on-surface-variant">
+                        {activeCourse?.category || VIDEO_LESSON_INFO.instructor.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 self-start sm:self-auto">
+                    <BadgeCheck className="w-5 h-5 text-tertiary" aria-hidden="true" />
+                    <span className="font-caption text-caption text-tertiary font-semibold uppercase tracking-wider">
+                      Verified Curriculum
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">
+                    {activeDynamicLesson?.title || VIDEO_LESSON_INFO.overviewHeading}
+                  </h2>
+                  <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                    {activeDynamicLesson?.description ||
+                      activeCourse?.description ||
+                      VIDEO_LESSON_INFO.overviewBody}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 2: Downloadable Resources */}
+            {activeTab === "resources" && (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-title-md text-title-md font-semibold text-on-surface">
+                    Included Class Lesson Assets
+                  </h3>
+                  <span className="font-caption text-caption text-on-surface-variant">
+                    All source files verified for Next.js 14+
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {VIDEO_RESOURCES.map((res) => (
+                    <div
+                      key={res.id}
+                      className="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container flex flex-col justify-between gap-4 transition-all"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`w-10 h-10 rounded-lg ${res.bgClass} flex items-center justify-center shrink-0`}
+                        >
+                          {res.icon === "zip" ? (
+                            <FolderArchive className="w-5 h-5" aria-hidden="true" />
+                          ) : res.icon === "pdf" ? (
+                            <FileText className="w-5 h-5" aria-hidden="true" />
+                          ) : (
+                            <FileCode2 className="w-5 h-5" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="font-title-md text-title-md font-semibold text-on-surface truncate">
+                            {res.name}
+                          </h4>
+                          <span className="font-caption text-caption text-on-surface-variant">
+                            {res.meta}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => showToast(`Preparing ${res.name} download (UI preview).`)}
+                        className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm hover:shadow transition-all"
+                      >
+                        <Download className="w-4 h-4" aria-hidden="true" />
+                        <span>{res.cta}</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tab 3: Discussion & Q&A */}
+            {activeTab === "discussion" && (
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-title-md text-title-md font-semibold text-on-surface">
+                    Community Questions &amp; Support
+                  </h3>
+                  <span className="font-caption text-caption text-on-surface-variant">
+                    Average response time: &lt; 2 hrs
+                  </span>
+                </div>
+
+                <form
+                  onSubmit={handlePostQuestion}
+                  className="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3"
+                >
+                  <textarea
+                    value={newQuestion}
+                    onChange={(event) => setNewQuestion(event.target.value)}
+                    placeholder="Have a doubt about cookie domain settings, token expiration, or SSR hydration? Ask here..."
+                    className="w-full h-24 p-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/20 placeholder:text-on-surface-variant/70 resize-none"
+                  />
+                  <div className="flex items-center justify-between">
+                    <span className="font-caption text-caption text-on-surface-variant">
+                      Markdown formatting supported
+                    </span>
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-sm text-label-sm font-semibold transition-colors flex items-center gap-1.5"
+                    >
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      <span>Post Question</span>
+                    </button>
+                  </div>
+                </form>
+
+                <div className="flex flex-col gap-4">
+                  {discussions.map((item) => {
+                    const isUpvoted = upvotedIds.includes(item.id);
+                    return (
+                      <div
+                        key={item.id}
+                        className="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex items-center gap-3">
+                            <Image
+                              src={item.avatar}
+                              alt={item.author}
+                              width={36}
+                              height={36}
+                              className="w-9 h-9 rounded-full object-cover"
+                            />
+                            <div>
+                              <span className="font-title-md text-title-md font-semibold text-on-surface">
+                                {item.author}
+                              </span>
+                              <span className="font-caption text-caption text-on-surface-variant ml-2">
+                                {item.timeAgo}
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleUpvote(item.id)}
+                            className={`flex items-center gap-1 font-caption text-caption font-semibold transition-colors ${
+                              isUpvoted
+                                ? "text-primary"
+                                : "text-on-surface-variant hover:text-primary"
+                            }`}
+                          >
+                            <ThumbsUp className="w-4 h-4" aria-hidden="true" />
+                            <span>{item.upvotes + (isUpvoted ? 1 : 0)}</span>
+                          </button>
+                        </div>
+
+                        <p className="font-body-sm text-body-sm text-on-surface font-medium">
+                          {item.question}
+                        </p>
+
+                        {item.reply && (
+                          <div className="p-3.5 rounded-lg bg-surface-container-lowest flex flex-col gap-2 shadow-sm ml-4">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-bold">
+                                {item.reply.badge}
+                              </span>
+                              <span className="font-label-sm text-label-sm font-bold text-on-surface">
+                                {item.reply.author}
+                              </span>
+                            </div>
+                            <p className="font-body-sm text-body-sm text-on-surface-variant">
+                              {item.reply.text}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+>>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
               </div>
             )}
           </div>

@@ -1,7 +1,13 @@
+"use client";
+
 import { Calendar, FileUp, Video } from "lucide-react";
 import { STUDENT_PROFILE } from "@/data/studentDashboard";
+import { useAuthUser } from "@/lib/useAuthUser";
 
 export function StudentWelcomeBanner() {
+  const authUser = useAuthUser();
+  const displayName = authUser?.full_name || STUDENT_PROFILE.fullName;
+
   return (
     <section
       id="welcome-bar"
@@ -33,7 +39,7 @@ export function StudentWelcomeBanner() {
           </div>
 
           <h1 className="font-headline-lg text-headline-lg-mobile sm:text-headline-lg text-primary tracking-tight mt-1">
-            Welcome back, {STUDENT_PROFILE.fullName}! 🎓
+            Welcome back, {displayName}! 🎓
           </h1>
           <p className="font-body-md text-body-md text-on-surface-variant italic mt-0.5">
             {STUDENT_PROFILE.quote}
