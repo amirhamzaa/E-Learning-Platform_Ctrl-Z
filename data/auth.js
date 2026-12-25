@@ -1,11 +1,11 @@
 export const AUTH_NAV_LINKS = [
-  { label: "Courses", href: "/#featured-courses", plannedRoute: "/courses" },
+  { label: "Courses", href: "/courses", plannedRoute: "/courses" },
   {
     label: "Upcoming Courses",
-    href: "/#upcoming-batches",
-    plannedRoute: "/upcoming-courses",
+    href: "/courses#batches",
+    plannedRoute: "/courses",
   },
-  { label: "Blog", href: "/#latest-articles", plannedRoute: "/blog" },
+  { label: "Blog", href: "/blog", plannedRoute: "/blog" },
   {
     label: "About Us",
     href: "/#career-transformation",
@@ -68,20 +68,20 @@ export const LOGIN_TRUST_INDICATORS = [
 ];
 
 export const AUTH_FOOTER_PLATFORM_LINKS = [
-  { label: "All Courses", href: "/#featured-courses", plannedRoute: "/courses" },
+  { label: "All Courses", href: "/courses", plannedRoute: "/courses" },
   {
     label: "Upcoming Batches",
-    href: "/#upcoming-batches",
-    plannedRoute: "/upcoming-courses",
+    href: "/courses#batches",
+    plannedRoute: "/courses",
   },
   {
     label: "Student Portal",
-    href: "/login",
+    href: "/student/dashboard",
     plannedRoute: "/student/dashboard",
   },
   {
     label: "Instructor Registration",
-    href: "#instructor-registration",
+    href: "/instructor-registration",
     plannedRoute: "/instructor-registration",
   },
 ];
@@ -90,17 +90,17 @@ export const AUTH_FOOTER_SECURITY_LINKS = [
   { label: "Student Sign In", href: "/login", plannedRoute: "/login" },
   {
     label: "Forgot Password",
-    href: "#forgot-password",
+    href: "/forgot-password",
     plannedRoute: "/forgot-password",
   },
   {
     label: "OTP Verification",
-    href: "#otp-verification",
+    href: "/otp-verification",
     plannedRoute: "/otp-verification",
   },
   {
     label: "Reset Password",
-    href: "#reset-password",
+    href: "/reset-password",
     plannedRoute: "/reset-password",
   },
 ];

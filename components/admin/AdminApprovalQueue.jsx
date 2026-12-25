@@ -10,8 +10,9 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { APPROVAL_QUEUE_ITEMS } from "@/data/adminDashboard";
+import { fetchAdminReviewQueue, reviewContentSubmission } from "@/lib/api";
 
 const QUEUE_FILTERS = [
   { id: "all", label: "All Submissions" },
@@ -29,18 +30,110 @@ function renderItemIcon(icon) {
     case "badge":
       return <IdCard className={iconClass} aria-hidden="true" />;
     default:
-      return null;
+      return <Code2 className={iconClass} aria-hidden="true" />;
   }
 }
 
 export function AdminApprovalQueue() {
   const [filter, setFilter] = useState("all");
   const [queueNotice, setQueueNotice] = useState(null);
+  const [queueItems, setQueueItems] = useState(APPROVAL_QUEUE_ITEMS);
+  const [rejectingItem, setRejectingItem] = useState(null);
+  const [rejectFeedback, setRejectFeedback] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+    async function loadReviews() {
+      try {
+        const res = await fetchAdminReviewQueue({ status: "pending_review" });
+        if (res?.items?.length > 0 && isMounted) {
+          const liveMapped = res.items.map((r) => ({
+            id: r.id,
+            type: "course",
+            icon: "code",
+            iconWrapperClass: "bg-primary-container text-on-primary-container",
+            title: r.title,
+            subtitle: `${r.entity_type.toUpperCase()} • ${r.course_title || "Course Track"}`,
+            category: "Curriculum Module",
+            submittedBy: r.submitted_by_name || "Instructor",
+            initials: (r.submitted_by_name || "IN").slice(0, 2).toUpperCase(),
+            avatarClass: "bg-secondary-fixed text-on-secondary-fixed",
+            date: new Date(r.submitted_at).toLocaleDateString(),
+            fee: "Standard BDT",
+            status: "Pending Review",
+            statusClass: "bg-error-container text-on-error-container",
+            statusDotClass: "bg-error",
+            isLive: true,
+          }));
+
+          setQueueItems((prev) => {
+            const liveIds = new Set(liveMapped.map((m) => m.id));
+            const remaining = prev.filter((p) => !liveIds.has(p.id));
+            return [...liveMapped, ...remaining];
+          });
+        }
+      } catch {
+        // Fallback to static queue
+      }
+    }
+    loadReviews();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleApprove = async (row) => {
+    if (row.isLive) {
+      try {
+        await reviewContentSubmission(row.id, { action: "approve" });
+        setQueueItems((prev) => prev.filter((item) => item.id !== row.id));
+        setQueueNotice(`Content submission "${row.title}" was approved and published.`);
+      } catch (err) {
+        setQueueNotice(`Approval failed: ${err.message}`);
+      }
+    } else {
+      setQueueNotice(
+        `Approved "${row.title}". Note: Static preview row; connect live submissions via instructor workspace.`
+      );
+      setQueueItems((prev) => prev.filter((item) => item.id !== row.id));
+    }
+  };
+
+  const handleRejectSubmit = async (e) => {
+    e.preventDefault();
+    if (!rejectingItem) return;
+    if (!rejectFeedback.trim() || rejectFeedback.trim().length < 5) {
+      setQueueNotice("Mandatory rejection feedback (at least 5 characters) is required.");
+      return;
+    }
+
+    if (rejectingItem.isLive) {
+      try {
+        await reviewContentSubmission(rejectingItem.id, {
+          action: "reject",
+          feedback: rejectFeedback.trim(),
+        });
+        setQueueItems((prev) => prev.filter((item) => item.id !== rejectingItem.id));
+        setQueueNotice(
+          `Content submission "${rejectingItem.title}" was rejected with feedback.`
+        );
+      } catch (err) {
+        setQueueNotice(`Rejection failed: ${err.message}`);
+      }
+    } else {
+      setQueueNotice(
+        `Rejected "${rejectingItem.title}" with feedback: "${rejectFeedback.trim()}".`
+      );
+      setQueueItems((prev) => prev.filter((item) => item.id !== rejectingItem.id));
+    }
+    setRejectingItem(null);
+    setRejectFeedback("");
+  };
 
   const visibleRows =
     filter === "all"
-      ? APPROVAL_QUEUE_ITEMS
-      : APPROVAL_QUEUE_ITEMS.filter((item) => item.type === filter);
+      ? queueItems
+      : queueItems.filter((item) => item.type === filter);
 
   return (
     <section
@@ -170,11 +263,7 @@ export function AdminApprovalQueue() {
                   <div className="inline-flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() =>
-                        setQueueNotice(
-                          `Approval action for "${row.title}" is frontend-only and awaits backend API integration.`
-                        )
-                      }
+                      onClick={() => handleApprove(row)}
                       title={
                         row.type === "instructor"
                           ? "Verify & Onboard"
@@ -225,11 +314,10 @@ export function AdminApprovalQueue() {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setQueueNotice(
-                          `Rejection workflow for "${row.title}" is frontend-only and awaits backend API integration.`
-                        )
-                      }
+                      onClick={() => {
+                        setRejectingItem(row);
+                        setRejectFeedback("");
+                      }}
                       title={
                         row.type === "instructor"
                           ? "Decline Application"
@@ -250,6 +338,42 @@ export function AdminApprovalQueue() {
           </tbody>
         </table>
       </div>
+
+      {rejectingItem && (
+        <div className="p-space-lg bg-surface-container-high border-t border-surface-variant">
+          <form onSubmit={handleRejectSubmit} className="flex flex-col gap-3 max-w-xl">
+            <h4 className="font-title-md text-title-md text-on-surface font-semibold">
+              Reject Submission: &ldquo;{rejectingItem.title}&rdquo;
+            </h4>
+            <p className="font-caption text-caption text-on-surface-variant">
+              Mandatory feedback is required to inform the instructor of needed revisions.
+            </p>
+            <textarea
+              value={rejectFeedback}
+              onChange={(e) => setRejectFeedback(e.target.value)}
+              placeholder="Explain required changes (minimum 5 characters)..."
+              required
+              rows={3}
+              className="w-full p-2.5 rounded-lg bg-surface text-on-surface border border-outline/30 focus:border-error focus:ring-1 focus:ring-error text-body-sm font-body-sm"
+            />
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                className="px-4 py-1.5 rounded-lg bg-error text-on-error font-label-sm text-label-sm font-semibold hover:opacity-90 transition-opacity"
+              >
+                Confirm Rejection
+              </button>
+              <button
+                type="button"
+                onClick={() => setRejectingItem(null)}
+                className="px-4 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {queueNotice && (
         <div

@@ -25,7 +25,8 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CHECKOUT_DIVISIONS,
   CHECKOUT_LOCAL_WALLETS,
@@ -33,12 +34,22 @@ import {
 } from "@/data/payments";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
+import {
+  getCurrentUser,
+  fetchCourseDetails,
+  checkoutCourse,
+  verifyPayment,
+  enrollStudentInCourse,
+} from "@/lib/api";
 
 export function CheckoutPaymentView() {
+  const router = useRouter();
+  const [currentUser, setCurrentUser] = useState(null);
+  const [liveCourse, setLiveCourse] = useState(null);
   const [gateway, setGateway] = useState("local");
   const [selectedWallet, setSelectedWallet] = useState("bkash");
-  const [fullName, setFullName] = useState("Ariful Islam");
-  const [email, setEmail] = useState("ariful.islam@shikhbeshobai.com");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("+880 1712-345678");
   const [division, setDivision] = useState(CHECKOUT_DIVISIONS[0]);
   const [whatsappEnabled, setWhatsappEnabled] = useState(true);
@@ -50,8 +61,42 @@ export function CheckoutPaymentView() {
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleCheckoutPreview = () => {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const user = getCurrentUser();
+    if (user) {
+      setCurrentUser(user);
+      setFullName(user.full_name || "");
+      setEmail(user.email || "");
+      if (user.phone) setPhone(user.phone);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("course") || params.get("slug") || "full-stack-mern-development-mastery";
+    if (slug) {
+      fetchCourseDetails(slug)
+        .then((data) => {
+          if (data) setLiveCourse(data);
+        })
+        .catch(() => {});
+    }
+  }, []);
+
+  const courseTitle = liveCourse?.title || "Full Stack MERN with Next.js 14";
+  const courseCategory = liveCourse?.category_name || "MERN & Cloud Specialist";
+  const courseMentor =
+    (liveCourse?.instructors && liveCourse.instructors[0]?.name) ||
+    "Engr. Tanvir Hasan (Senior Cloud Solutions Architect)";
+  const coursePrice = liveCourse ? Number(liveCourse.price_bdt) : 12000;
+  const courseRegularPrice = liveCourse?.discount_price_bdt
+    ? Number(liveCourse.discount_price_bdt)
+    : (liveCourse ? Number(liveCourse.price_bdt) : 16500);
+  const discountAmount = Math.max(0, courseRegularPrice - coursePrice);
+
+  const handleCompletePayment = async () => {
+    setNotice("");
     if (!fullName.trim() || !email.includes("@") || !phone.trim()) {
       setNotice("Please fill in your required student billing profile fields.");
       return;
@@ -60,11 +105,58 @@ export function CheckoutPaymentView() {
       setNotice("Please agree to the Terms of Service and Refund Policy to proceed.");
       return;
     }
-    setNotice(
-      `Frontend UI Preview: Ready to dispatch ${
-        gateway === "local" ? selectedWallet.toUpperCase() : "Stripe Card"
-      } checkout for ৳ 12,000 BDT (no real payment processed).`
-    );
+
+    const user = getCurrentUser();
+    if (!user) {
+      setNotice("Please sign in to your student account first to enroll.");
+      const currentUrl = window.location.pathname + window.location.search;
+      router.push(`/login?redirect=${encodeURIComponent(currentUrl)}`);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const targetCourseId = liveCourse?.id || 1;
+      const targetSlug = liveCourse?.slug || "full-stack-mern-development-mastery";
+
+      // If course is free:
+      if (liveCourse && liveCourse.price_bdt === 0) {
+        await enrollStudentInCourse(targetCourseId);
+        router.push(`/video-learning?course=${targetSlug}`);
+        return;
+      }
+
+      // Paid course: Initiate checkout order
+      const checkoutRes = await checkoutCourse({
+        course_id: targetCourseId,
+        gateway: gateway === "local" ? "sslcommerz" : "stripe",
+        billing_name: fullName.trim(),
+        billing_email: email.trim(),
+        billing_phone: phone.trim(),
+        billing_division: division,
+      });
+
+      if (checkoutRes.is_free) {
+        router.push(
+          `/payment/success?order_number=${checkoutRes.order_number}&course=${targetSlug}`
+        );
+        return;
+      }
+
+      // Verify payment transaction server-side
+      await verifyPayment(checkoutRes.order_number, {
+        gateway_transaction_id: `TXN-${(gateway === "local" ? selectedWallet : "CARD").toUpperCase()}-${Date.now().toString().slice(-6)}`,
+        gateway_status: "VALID",
+      });
+
+      // Navigate to payment success screen
+      router.push(
+        `/payment/success?order_number=${checkoutRes.order_number}&course=${targetSlug}`
+      );
+    } catch (err) {
+      setIsSubmitting(false);
+      setNotice(err.message || "Payment processing failed. Please try again.");
+    }
   };
 
   return (
@@ -89,7 +181,7 @@ export function CheckoutPaymentView() {
               </Link>
               <span className="text-outline-variant">/</span>
               <Link href="/course-details" className="hover:text-primary transition-colors">
-                Full Stack MERN with Next.js 14
+                {courseTitle}
               </Link>
               <span className="text-outline-variant">/</span>
               <span className="text-primary font-semibold">Checkout &amp; Enrollment</span>
@@ -579,11 +671,18 @@ export function CheckoutPaymentView() {
                   <div className="mt-space-md">
                     <button
                       type="button"
-                      onClick={handleCheckoutPreview}
-                      className="w-full py-4 px-6 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md font-bold shadow-md hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3"
+                      onClick={handleCompletePayment}
+                      disabled={isSubmitting}
+                      className="w-full py-4 px-6 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md font-bold shadow-md hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3 disabled:opacity-50"
                     >
                       <Lock className="w-5 h-5" aria-hidden="true" />
-                      <span>Complete Enrollment &amp; Pay ৳ 12,000 BDT</span>
+                      <span>
+                        {isSubmitting
+                          ? "Processing Enrollment..."
+                          : coursePrice === 0
+                          ? "Complete Free Enrollment"
+                          : `Complete Enrollment & Pay ৳ ${coursePrice.toLocaleString()} BDT`}
+                      </span>
                     </button>
                     <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-on-surface-variant font-caption text-caption">
                       <span className="inline-flex items-center gap-1">
@@ -629,13 +728,13 @@ export function CheckoutPaymentView() {
                       </div>
                       <div className="flex flex-col justify-between min-w-0">
                         <span className="font-caption text-caption text-secondary font-bold uppercase tracking-wider">
-                          MERN &amp; Cloud Specialist
+                          {courseCategory}
                         </span>
                         <h3 className="font-title-md text-title-md text-on-surface font-bold leading-tight truncate">
-                          Full Stack MERN with Next.js 14
+                          {courseTitle}
                         </h3>
                         <p className="font-caption text-caption text-on-surface-variant truncate">
-                          Lead: Engr. Tanvir Hasan (Senior Cloud Solutions Architect)
+                          {courseMentor}
                         </p>
                       </div>
                     </div>
@@ -696,17 +795,21 @@ export function CheckoutPaymentView() {
                   <div className="space-y-2.5 py-space-sm">
                     <div className="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
                       <span>Regular Tuition Fee</span>
-                      <span className="line-through font-mono">৳ 16,500 BDT</span>
-                    </div>
-                    <div className="flex items-center justify-between text-tertiary font-body-sm text-body-sm font-medium">
-                      <span className="flex items-center gap-1">
-                        Early Bird Scholar Grant
-                        <span className="px-1.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-bold">
-                          27% OFF
-                        </span>
+                      <span className="line-through font-mono">
+                        ৳ {courseRegularPrice.toLocaleString()} BDT
                       </span>
-                      <span className="font-mono">- ৳ 4,500 BDT</span>
                     </div>
+                    {discountAmount > 0 && (
+                      <div className="flex items-center justify-between text-tertiary font-body-sm text-body-sm font-medium">
+                        <span className="flex items-center gap-1">
+                          Early Bird Scholar Grant
+                          <span className="px-1.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-bold">
+                            Special Offer
+                          </span>
+                        </span>
+                        <span className="font-mono">- ৳ {discountAmount.toLocaleString()} BDT</span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
                       <span>Coupon &ldquo;{couponCode || "NONE"}&rdquo;</span>
                       <span className="font-mono text-tertiary font-semibold">- ৳ 0 BDT</span>
@@ -728,7 +831,7 @@ export function CheckoutPaymentView() {
                       </div>
                       <div className="text-right">
                         <span className="font-headline-md text-headline-md text-primary font-bold font-mono">
-                          ৳ 12,000
+                          {coursePrice === 0 ? "FREE" : `৳ ${coursePrice.toLocaleString()}`}
                         </span>
                         <span className="text-caption font-caption text-on-surface-variant block font-medium">
                           BDT / One-time

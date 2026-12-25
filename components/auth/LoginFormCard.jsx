@@ -16,6 +16,8 @@ import {
   Shield,
 } from "lucide-react";
 import { Fragment, useState } from "react";
+import { useRouter } from "next/navigation";
+import { loginUser } from "@/lib/api";
 import { LOGIN_TRUST_INDICATORS } from "@/data/auth";
 import { SITE_ASSETS } from "@/data/homepage";
 
@@ -62,6 +64,7 @@ function renderTrustIcon(icon, colorClass) {
 }
 
 export function LoginFormCard() {
+  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
@@ -83,13 +86,35 @@ export function LoginFormCard() {
     setErrors({});
     setIsSubmitting(true);
 
-    // Client-side loading visual feedback only; no backend auth or redirect.
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    try {
+      const response = await loginUser(identifier.trim(), password);
+      setIsSubmitting(false);
+      const searchParams = new URLSearchParams(window.location.search);
+      const redirectUrl = searchParams.get("redirect");
+      if (redirectUrl) {
+        router.push(redirectUrl);
+        return;
+      }
 
-    setIsSubmitting(false);
-    setStatusNotice(
-      "Authentication backend is not connected yet. Your form inputs passed client-side validation and are ready for future API integration."
-    );
+      const role = response.user?.role;
+      if (role === "admin") {
+        router.push("/admin/dashboard");
+      } else if (role === "instructor") {
+        router.push("/instructor/dashboard");
+      } else {
+        router.push("/student/dashboard");
+      }
+    } catch (err) {
+      setIsSubmitting(false);
+      const msg = err.message || "Failed to sign in. Please verify your credentials.";
+      if (msg.toLowerCase().includes("not verified")) {
+        setStatusNotice(
+          `${msg} You can verify your 6-digit code at the OTP Verification page.`
+        );
+      } else {
+        setStatusNotice(msg);
+      }
+    }
   };
 
   const handleSocialClick = (provider) => {
@@ -270,13 +295,12 @@ export function LoginFormCard() {
               >
                 Password
               </label>
-              <a
-                href="#forgot-password"
-                data-path="forgot-password"
+              <Link
+                href="/forgot-password"
                 className="font-label-sm text-label-sm font-semibold text-primary hover:text-secondary transition-colors"
               >
                 Forgot Password?
-              </a>
+              </Link>
             </div>
             <div className="relative flex items-center">
               <Lock
@@ -411,26 +435,24 @@ export function LoginFormCard() {
         >
           <p className="font-body-sm text-body-sm text-on-surface">
             Don&apos;t have an enrolled profile yet?{" "}
-            <a
-              href="#student-registration"
-              data-path="student-registration"
+            <Link
+              href="/register"
               className="font-semibold text-primary hover:text-secondary underline decoration-primary/40 underline-offset-4 transition-colors"
             >
               Register as Student
-            </a>
+            </Link>
           </p>
           <p
             id="instructor-registration"
             className="font-caption text-caption text-on-surface-variant"
           >
             Applying to teach?{" "}
-            <a
-              href="#instructor-registration"
-              data-path="instructor-registration"
+            <Link
+              href="/instructor-registration"
               className="text-tertiary hover:text-tertiary-container font-semibold transition-colors"
             >
               Apply as Instructor
-            </a>
+            </Link>
           </p>
         </div>
       </div>

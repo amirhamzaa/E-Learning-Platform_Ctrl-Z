@@ -20,4 +20,22 @@ yarn-debug.log*
 yarn-error.log*
 
 # env files
-.env*
+.env
+.env.*
+!.env.example
+!backend/.env.example
+
+# python / backend
+backend/.venv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/uploads/
+*.log

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight, Calendar, Timer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { UPCOMING_BATCHES } from "@/data/homepage";
@@ -181,13 +182,12 @@ export function UpcomingBatches() {
                       </span>
                     </div>
                   </div>
-                  <a
-                    href="#newsletter"
-                    data-path={`/upcoming-courses/${batch.id}`}
+                  <Link
+                    href="/courses"
                     className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shrink-0"
                   >
                     Book Seat
-                  </a>
+                  </Link>
                 </div>
               </article>
             );

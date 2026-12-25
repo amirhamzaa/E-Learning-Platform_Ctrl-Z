@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Clock, Star } from "lucide-react";
 import { useState } from "react";
 import { COURSE_TRACK_FILTERS, FEATURED_COURSES } from "@/data/homepage";
@@ -98,12 +99,11 @@ export function FeaturedCourses() {
                   </div>
 
                   <h3 className="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-bold line-clamp-2">
-                    <a
-                      href="#upcoming-batches"
-                      data-path={`/courses/${course.slug}`}
+                    <Link
+                      href={`/course-details?slug=${course.slug}`}
                     >
                       {course.title}
-                    </a>
+                    </Link>
                   </h3>
 
                   {/* Instructor info */}
@@ -144,13 +144,12 @@ export function FeaturedCourses() {
                       {course.price}
                     </span>
                   </div>
-                  <a
-                    href="#upcoming-batches"
-                    data-path={`/courses/${course.slug}`}
+                  <Link
+                    href={`/course-details?slug=${course.slug}`}
                     className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm"
                   >
                     Enroll Now
-                  </a>
+                  </Link>
                 </div>
               </div>
             </article>

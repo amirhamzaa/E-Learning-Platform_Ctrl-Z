@@ -23,7 +23,8 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   COURSE_COMPETENCIES,
   COURSE_CURRICULUM,
@@ -34,6 +35,12 @@ import {
   COURSE_REVIEWS_SUMMARY,
   COURSE_SIDEBAR,
 } from "@/data/courseDetails";
+import {
+  deleteAdminCourse,
+  fetchCourseDetails,
+  getCurrentUser,
+  fetchCourseEnrollmentStatus,
+} from "@/lib/api";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 
@@ -56,7 +63,11 @@ function renderSpecIcon(type) {
 }
 
 export function CourseDetailsView() {
-  const [openModules, setOpenModules] = useState(["mod-1"]);
+  const router = useRouter();
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isEnrolled, setIsEnrolled] = useState(false);
+  const [liveCourse, setLiveCourse] = useState(null);
+  const [openModules, setOpenModules] = useState(["mod-1", "sec-0"]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewTitle, setPreviewTitle] = useState(
     "Cohort #14 Orientation & Full-Stack Architecture Preview"
@@ -64,7 +75,98 @@ export function CourseDetailsView() {
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  const allExpanded = openModules.length === COURSE_CURRICULUM.length;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const user = getCurrentUser();
+    setCurrentUser(user);
+
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("slug") || "full-stack-mern-development-mastery";
+    if (slug) {
+      fetchCourseDetails(slug)
+        .then((data) => {
+          if (data) {
+            setLiveCourse(data);
+            if (user && data.id) {
+              fetchCourseEnrollmentStatus(data.id)
+                .then((statusRes) => {
+                  if (statusRes && statusRes.is_enrolled) {
+                    setIsEnrolled(true);
+                  }
+                })
+                .catch(() => {});
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  }, []);
+
+  const handleEnrollClick = () => {
+    if (isEnrolled) {
+      const slug = liveCourse?.slug || "full-stack-mern-development-mastery";
+      router.push(`/video-learning?course=${slug}`);
+      return;
+    }
+
+    if (!currentUser) {
+      setEnrollModalOpen(true);
+      return;
+    }
+
+    const slug = liveCourse?.slug || "full-stack-mern-development-mastery";
+    const courseId = liveCourse?.id || 1;
+    router.push(`/checkout?course=${slug}&course_id=${courseId}`);
+  };
+
+  const hero = useMemo(() => {
+    if (!liveCourse) return COURSE_DETAIL_HERO;
+    const instructor =
+      (liveCourse.instructors && liveCourse.instructors[0]) || COURSE_DETAIL_HERO.mentor;
+    return {
+      ...COURSE_DETAIL_HERO,
+      title: liveCourse.title || COURSE_DETAIL_HERO.title,
+      subtitle:
+        liveCourse.short_description || liveCourse.description || COURSE_DETAIL_HERO.subtitle,
+      badges: [
+        { label: liveCourse.category_name || "Course Track", tone: "secondary" },
+        { label: "Live Interactive Batch", tone: "tertiary" },
+        {
+          label: liveCourse.level ? liveCourse.level.toUpperCase() : "ALL LEVELS",
+          tone: "surface",
+        },
+      ],
+      duration: liveCourse.duration_label || COURSE_DETAIL_HERO.duration,
+      language: liveCourse.language || COURSE_DETAIL_HERO.language,
+      mentor: {
+        name: instructor.name || "Lead Instructor",
+        role: instructor.headline || "Senior Platform Instructor",
+        avatar: instructor.avatar_path || "/images/catalog-2.jpg",
+      },
+    };
+  }, [liveCourse]);
+
+  const curriculum = useMemo(() => {
+    if (!liveCourse?.sections?.length) return COURSE_CURRICULUM;
+    return liveCourse.sections.map((sec, idx) => ({
+      id: `sec-${sec.id || idx}`,
+      number: String(idx + 1).padStart(2, "0"),
+      title: sec.title,
+      meta: `${sec.lessons?.length || 0} Lessons • Module ${idx + 1}`,
+      lessons: (sec.lessons || []).map((les, lIdx) => ({
+        id: `les-${les.id || lIdx}`,
+        title: les.title,
+        duration: les.video_duration_seconds
+          ? `${Math.round(les.video_duration_seconds / 60)} min`
+          : "15 min",
+        type: les.lesson_type === "video" ? "video" : "lab",
+        isPreview: !!les.is_preview,
+        videoUrl: les.video_url,
+      })),
+    }));
+  }, [liveCourse]);
+
+  const allExpanded = openModules.length === curriculum.length;
 
   const toggleModule = (id) => {
     setOpenModules((prev) =>
@@ -76,7 +178,7 @@ export function CourseDetailsView() {
     if (allExpanded) {
       setOpenModules([]);
     } else {
-      setOpenModules(COURSE_CURRICULUM.map((m) => m.id));
+      setOpenModules(curriculum.map((m) => m.id));
     }
   };
 
@@ -116,7 +218,7 @@ export function CourseDetailsView() {
 
             <div className="max-w-4xl">
               <div className="flex flex-wrap items-center gap-2 mb-space-md">
-                {COURSE_DETAIL_HERO.badges.map((badge) => (
+                {hero.badges.map((badge) => (
                   <span
                     key={badge.label}
                     className={
@@ -133,44 +235,44 @@ export function CourseDetailsView() {
               </div>
 
               <h1 className="font-headline-lg-mobile sm:font-headline-lg text-headline-lg-mobile sm:text-headline-lg text-on-surface tracking-tight mb-space-md">
-                {COURSE_DETAIL_HERO.title}
+                {hero.title}
               </h1>
               <p className="font-body-lg text-body-md sm:text-body-lg text-on-surface-variant leading-relaxed mb-space-lg">
-                {COURSE_DETAIL_HERO.subtitle}
+                {hero.subtitle}
               </p>
 
               {/* Key Meta Row */}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-on-surface font-label-sm text-label-sm mb-space-lg">
                 <span className="inline-flex items-center gap-1.5">
                   <Star className="w-4 h-4 text-secondary fill-secondary" aria-hidden="true" />
-                  <strong className="font-bold">{COURSE_DETAIL_HERO.rating}</strong>
-                  <span className="text-on-surface-variant">{COURSE_DETAIL_HERO.reviewsLabel}</span>
+                  <strong className="font-bold">{hero.rating}</strong>
+                  <span className="text-on-surface-variant">{hero.reviewsLabel}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-on-surface-variant">
                   <Clock className="w-4 h-4 text-primary" aria-hidden="true" />
-                  {COURSE_DETAIL_HERO.duration}
+                  {hero.duration}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-on-surface-variant">
                   <Globe className="w-4 h-4 text-primary" aria-hidden="true" />
-                  {COURSE_DETAIL_HERO.language}
+                  {hero.language}
                 </span>
               </div>
 
               {/* Mentor Ribbon */}
               <div className="inline-flex items-center gap-3 p-2.5 pr-5 rounded-xl bg-surface-container-lowest shadow-sm">
                 <Image
-                  src={COURSE_DETAIL_HERO.mentor.avatar}
-                  alt={COURSE_DETAIL_HERO.mentor.name}
+                  src={hero.mentor.avatar}
+                  alt={hero.mentor.name}
                   width={44}
                   height={44}
                   className="w-11 h-11 rounded-full object-cover ring-2 ring-primary-container/20"
                 />
                 <div>
                   <p className="font-label-md text-label-md text-on-surface font-bold">
-                    {COURSE_DETAIL_HERO.mentor.name}
+                    {hero.mentor.name}
                   </p>
                   <p className="font-caption text-caption text-on-surface-variant">
-                    {COURSE_DETAIL_HERO.mentor.role}
+                    {hero.mentor.role}
                   </p>
                 </div>
               </div>
@@ -245,7 +347,7 @@ export function CourseDetailsView() {
                 </div>
 
                 <div className="flex flex-col gap-space-sm">
-                  {COURSE_CURRICULUM.map((mod) => {
+                  {curriculum.map((mod) => {
                     const isOpen = openModules.includes(mod.id);
                     return (
                       <div
@@ -525,14 +627,24 @@ export function CourseDetailsView() {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-baseline gap-2.5">
                       <span className="font-headline-lg text-headline-lg text-primary font-bold">
-                        {COURSE_SIDEBAR.price}
+                        {liveCourse?.price_bdt === 0
+                          ? "Free"
+                          : liveCourse?.price_bdt
+                          ? `৳ ${Number(liveCourse.price_bdt).toLocaleString()}`
+                          : COURSE_SIDEBAR.price}
                       </span>
                       <span className="font-body-md text-body-md text-outline line-through">
-                        {COURSE_SIDEBAR.originalPrice}
+                        {liveCourse?.discount_price_bdt
+                          ? `৳ ${Number(liveCourse.discount_price_bdt).toLocaleString()}`
+                          : COURSE_SIDEBAR.originalPrice}
                       </span>
                     </div>
                     <span className="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-bold">
-                      {COURSE_SIDEBAR.discountBadge}
+                      {liveCourse?.price_bdt === 0
+                        ? "100% Free"
+                        : liveCourse?.discount_price_bdt
+                        ? "Special Cohort Rate"
+                        : COURSE_SIDEBAR.discountBadge}
                     </span>
                   </div>
 
@@ -541,30 +653,64 @@ export function CourseDetailsView() {
                     <Sparkles className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <p className="font-label-sm text-label-sm text-on-secondary-fixed font-bold">
-                        {COURSE_SIDEBAR.urgencyTitle}
+                        {isEnrolled ? "Active Student Enrollment" : COURSE_SIDEBAR.urgencyTitle}
                       </p>
                       <p className="font-caption text-caption text-on-secondary-fixed-variant">
-                        {COURSE_SIDEBAR.urgencySubtitle}
+                        {isEnrolled
+                          ? "You have full access to all curriculum modules, labs & videos."
+                          : COURSE_SIDEBAR.urgencySubtitle}
                       </p>
                     </div>
                   </div>
 
                   {/* Action Buttons */}
                   <div className="flex flex-col gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setEnrollModalOpen(true)}
-                      className="w-full py-3 px-space-md rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm transition-colors flex items-center justify-center gap-2"
-                    >
-                      <span>Enroll in Cohort #14</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    {isEnrolled ? (
+                      <Link
+                        href={`/video-learning?course=${liveCourse?.slug || "full-stack-mern-development-mastery"}`}
+                        className="w-full py-3 px-space-md rounded-xl bg-tertiary text-on-tertiary hover:opacity-90 font-label-md text-label-md font-semibold shadow-sm transition-all flex items-center justify-center gap-2"
+                      >
+                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                        <span>Go to Classroom (Enrolled)</span>
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleEnrollClick}
+                        className="w-full py-3 px-space-md rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm transition-colors flex items-center justify-center gap-2"
+                      >
+                        <span>Enroll in Cohort #14</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    )}
                     <Link
-                      href="/video-learning"
+                      href={
+                        isEnrolled
+                          ? "/student/dashboard"
+                          : `/video-learning?course=${liveCourse?.slug || "full-stack-mern-development-mastery"}`
+                      }
                       className="w-full py-2.5 px-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold transition-colors text-center"
                     >
-                      Try Sample Video Classroom
+                      {isEnrolled ? "View Enrolled Dashboard" : "Try Sample Video Classroom"}
                     </Link>
+
+                    {currentUser?.role === "admin" && liveCourse?.id && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm(`Delete "${liveCourse.title}"?`)) return;
+                          try {
+                            await deleteAdminCourse(liveCourse.id);
+                            router.push("/courses");
+                          } catch (err) {
+                            window.alert(err.message || "Failed to delete course.");
+                          }
+                        }}
+                        className="w-full py-2.5 px-space-md rounded-xl bg-error-container hover:opacity-90 text-on-error-container font-label-md text-label-md font-semibold transition-colors text-center"
+                      >
+                        Delete Course (Admin)
+                      </button>
+                    )}
                   </div>
 
                   {/* Track Specifications */}
@@ -670,7 +816,7 @@ export function CourseDetailsView() {
         </div>
       )}
 
-      {/* Enrollment Info Modal (UI-only, no fake payment processing) */}
+      {/* Enrollment Modal */}
       {enrollModalOpen && (
         <div
           role="dialog"
@@ -682,10 +828,10 @@ export function CourseDetailsView() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="font-caption text-caption text-secondary uppercase font-semibold">
-                  Admission Inquiry
+                  Cohort Admissions
                 </span>
                 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                  Reserve Seat in Cohort #14
+                  {currentUser ? "Continue Enrollment" : "Sign In to Enroll"}
                 </h3>
               </div>
               <button
@@ -697,27 +843,60 @@ export function CourseDetailsView() {
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Full-Stack MERN Stack & Next.js Mastery tuition is{" "}
-              <strong className="text-primary">{COURSE_SIDEBAR.price}</strong> (installment plans
-              available via bKash, Nagad, and Bank Transfer). Create a student account or sign in to
-              continue enrollment.
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEnrollModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
-              >
-                Close
-              </button>
-              <Link
-                href="/register"
-                className="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-colors"
-              >
-                Continue to Registration
-              </Link>
-            </div>
+
+            {currentUser ? (
+              <>
+                <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  Welcome back, <strong className="text-on-surface">{currentUser.full_name || currentUser.email}</strong>!
+                  Tuition for <strong>{liveCourse?.title || "Full-Stack MERN Stack & Next.js Mastery"}</strong> is{" "}
+                  <strong className="text-primary">
+                    {liveCourse?.price_bdt === 0
+                      ? "Free"
+                      : liveCourse?.price_bdt
+                      ? `৳ ${Number(liveCourse.price_bdt).toLocaleString()}`
+                      : COURSE_SIDEBAR.price}
+                  </strong>{" "}
+                  (installment plans available via bKash, Nagad, and Card).
+                </p>
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setEnrollModalOpen(false)}
+                    className="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <Link
+                    href={`/checkout?course=${liveCourse?.slug || "full-stack-mern-development-mastery"}&course_id=${liveCourse?.id || 1}`}
+                    className="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-colors flex items-center gap-1.5"
+                  >
+                    <span>Proceed to Checkout</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  To reserve your seat in <strong>{liveCourse?.title || "Full-Stack MERN Stack & Next.js Mastery"}</strong>,
+                  please sign in to your student account or create a new student account.
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2">
+                  <Link
+                    href={`/login?redirect=${encodeURIComponent(`/checkout?course=${liveCourse?.slug || "full-stack-mern-development-mastery"}&course_id=${liveCourse?.id || 1}`)}`}
+                    className="w-full sm:w-auto text-center px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-colors"
+                  >
+                    Sign In to Student Account
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="w-full sm:w-auto text-center px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
+                  >
+                    Create New Account
+                  </Link>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

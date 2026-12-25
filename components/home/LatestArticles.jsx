@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { LATEST_ARTICLES } from "@/data/homepage";
 import { Container } from "@/components/ui/Container";
@@ -19,14 +20,13 @@ export function LatestArticles() {
               Latest Articles &amp; Tech Trends
             </h2>
           </div>
-          <a
-            href="#latest-articles"
-            data-path="/blog"
+          <Link
+            href="/blog/details"
             className="font-label-md text-label-md text-primary-container hover:text-primary font-semibold inline-flex items-center gap-1 transition-colors w-fit"
           >
             <span>Visit Academic Journal</span>
             <ChevronRight className="w-[18px] h-[18px]" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
@@ -55,26 +55,24 @@ export function LatestArticles() {
                     <span>{article.readTime}</span>
                   </div>
                   <h3 className="font-title-md text-title-md text-on-surface group-hover:text-primary font-bold transition-colors line-clamp-2">
-                    <a
-                      href="#latest-articles"
-                      data-path={`/blog/${article.slug}`}
+                    <Link
+                      href={`/blog/details?slug=${article.slug}`}
                     >
                       {article.title}
-                    </a>
+                    </Link>
                   </h3>
                   <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-1">
                     {article.excerpt}
                   </p>
                 </div>
 
-                <a
-                  href="#latest-articles"
-                  data-path={`/blog/${article.slug}`}
+                <Link
+                  href={`/blog/details?slug=${article.slug}`}
                   className="font-label-md text-label-md text-primary-container font-semibold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform w-fit"
                 >
                   <span>Read Story</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </a>
+                </Link>
               </div>
             </article>
           ))}

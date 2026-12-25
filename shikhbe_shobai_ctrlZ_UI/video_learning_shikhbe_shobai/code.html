@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary":"#805533","secondary-fixed":"#ffdcc5","primary-container":"#6b4226","on-surface":"#1a1c1a","inverse-primary":"#f4ba96","on-error":"#ffffff","primary":"#502c12","tertiary-container":"#385238","outline":"#83746c","secondary-container":"#fdc39a","secondary-fixed-dim":"#f4bb92","error":"#ba1a1a","on-primary":"#ffffff","on-primary-container":"#e9b08c","error-container":"#ffdad6","tertiary":"#223b22","surface-container-high":"#e9e8e5","on-tertiary-container":"#a6c4a3","on-error-container":"#93000a","tertiary-fixed-dim":"#b0cfad","inverse-surface":"#2f312f","on-secondary-fixed":"#301400","tertiary-fixed":"#ccebc7","on-primary-fixed-variant":"#653d22","primary-fixed-dim":"#f4ba96","inverse-on-surface":"#f2f1ee","surface":"#faf9f6","primary-fixed":"#ffdbc7","on-tertiary-fixed":"#07200b","on-secondary":"#ffffff","surface-container-low":"#f4f3f1","surface-container":"#efeeeb","outline-variant":"#d5c3b9","surface-bright":"#faf9f6","surface-variant":"#e3e2e0","on-secondary-fixed-variant":"#653d1e","surface-tint":"#805437","on-surface-variant":"#51443d","surface-container-highest":"#e3e2e0","on-tertiary-fixed-variant":"#334d33","on-background":"#1a1c1a","background":"#faf9f6","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","on-secondary-container":"#794e2e","surface-dim":"#dbdad7","on-primary-fixed":"#311300"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","space-md":"1rem","gutter-mobile":"1rem","margin-mobile":"1rem","margin-tablet":"1.75rem","space-lg":"1.5rem","margin":"2.5rem","space-xl":"2.5rem"},"fontFamily":{"headline-lg-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"caption":["Plus Jakarta Sans"]},"fontSize":{"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"600"}],"display-hero-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"700"}],"display-hero":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"500"}],"caption":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-low z-50 flex flex-col justify-between overflow-y-auto shadow-[0_1px_8px_rgba(107,66,38,0.04)]"><div class="flex flex-col p-space-md"><div class="flex items-center gap-space-sm px-space-xs py-space-sm mb-space-md"><img alt="Shikhbe Shobai Logo" class="w-auto object-contain h-11 block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcWsjejRrSQDvnY9IK9Dx562gffEVP-JZWtHXryb2Ci0VAqkpqixKgPmkEyoBTTa7WSrSmSGkpSzSDGrH7NEaMGydW4b1bWQmru1WCouI3DmyMef4jb9Xha86QZ_q00tefvDKg_RdEkWXL3gV_gRQ96NIRCxl0cczf_k0RhVO8fHZVT5YZTFkuuYk79-9tjXEN8iH7xmd1LQYDBplFPESUtwP8kjxSM3RQW3Gfi5NKhHIuI9q1iYTsMw"/></div><div class="mb-space-md px-space-xs"><div class="flex items-center justify-between p-space-xs bg-surface-container rounded-xl"><span class="px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm">Student</span><a class="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors" data-path="instructor-dashboard" href="#">Instructor</a><a class="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors" data-path="admin-portal" href="#">Admin</a></div></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-title-md shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="student-overview" href="#"><span class="material-symbols-outlined text-[20px]">space_dashboard</span><span>Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="my-courses" href="#"><span class="material-symbols-outlined text-[20px]">school</span><span>My Courses</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="browse-courses" href="#"><span class="material-symbols-outlined text-[20px]">explore</span><span>Browse Courses</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="live-classes" href="#"><span class="material-symbols-outlined text-[20px]">videocam</span><span>Live Classes</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="class-recordings" href="#"><span class="material-symbols-outlined text-[20px]">play_lesson</span><span>Class Recordings</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="my-attendance" href="#"><span class="material-symbols-outlined text-[20px]">event_available</span><span>My Attendance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="my-progress" href="#"><span class="material-symbols-outlined text-[20px]">trending_up</span><span>My Progress</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="assignments" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span>Assignments</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="quizzes-and-exams" href="#"><span class="material-symbols-outlined text-[20px]">quiz</span><span>Quizzes &amp; Exams</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="certificates" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span>Certificates</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="wishlist" href="#"><span class="material-symbols-outlined text-[20px]">bookmark_added</span><span>Wishlist</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payments-and-orders" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Payments &amp; Orders</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="notifications" href="#"><span class="material-symbols-outlined text-[20px]">notifications</span><span>Notifications</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="profile-settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span>Profile Settings</span></a></nav></div><div class="p-space-md"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors" data-path="login" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span>Logout</span></a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,66,38,0.05)] z-40 flex items-center justify-between px-space-lg"><div class="relative w-80"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">search</span><input class="w-full pl-9 pr-space-sm py-1.5 rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container/20 transition-all" placeholder="Search lessons, assignments..." type="text"/></div><div class="flex items-center gap-space-md"><a class="hidden sm:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm" data-path="live-classes" href="#"><span class="material-symbols-outlined text-[16px]">fiber_manual_record</span>Live Session</a><a class="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="notifications" href="#"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary-container"></span></a><a class="flex items-center gap-space-xs" data-path="profile-settings" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxh2xPD8OzmD68IDSsyl7otQbqsER8m4VgiS-7lDE-V6qMlSkJxWkPzan5Op4_wY7RXU4IP_VFJHzDp8i7gEdH6Np_bu_98fciuom0u8OLXug-IyvYYLR_9UukfL3xz_elj9k2XgNPBsyliE04eYnDDh6Zk1AQTOAxwKQNjtiJOq33Iibmz902VeicjqecxnS8TBXFA9XLr11x0fj9kZ3NUARZwXBCRFfG96ABob8a"/><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Student Learner</span><span class="font-caption text-caption text-secondary font-medium">ID: SS-84920</span></div></a></div></header><main class="relative pt-16 w-full px-gutter py-space-lg bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full -mt-16 -mx-gutter max-w-[100vw]">
+<!-- Top Dedicated Classroom Navigation Bar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-lowest shadow-sm px-6 py-2.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-6 min-w-0">
+<div class="shrink-0 flex items-center">
+<img alt="Shikhbe Shobai Logo" class="h-10 w-auto object-contain block drop-shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBeDLZ8vLn6BQ3E9WmfIF_OzW2RiuYWzar7qduFlgjCmavEYa1Vyi5B6nArKRpjIuoMm0nQspUAIhy9oVJiV-QbiwRztGA_iB-AizN8QY7VGvXH7jOzYHu_vfX7cNUCU25KGhs7Vc8I6ejfKNPieIgwlK2_NapUrU4iL7CzPJkh_0WgAKD5rTXwXiUCxpMaTtetg4YR03My1iXI7j2rH26DiI20ObTUppmVkfqqUNUb1VPyhvlZ_-YsA"/>
+</div>
+<!-- Navigation Breadcrumb -->
+<nav aria-label="Breadcrumb" class="hidden lg:flex items-center gap-2 min-w-0 text-on-surface-variant font-caption text-caption">
+<a class="hover:text-primary transition-colors shrink-0" data-path="my-courses" href="#">Courses</a>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="truncate hover:text-primary transition-colors cursor-pointer max-w-[140px]">Full Stack MERN &amp; Next.js</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="truncate hover:text-primary transition-colors cursor-pointer max-w-[160px]">Module 4: Auth &amp; Security</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary truncate max-w-[220px]">Lesson 4.2: Implementing JWT &amp; Refresh Tokens</span>
+</nav>
+</div>
+<!-- Right Course Progress & Controls -->
+<div class="flex items-center gap-5 shrink-0">
+<div class="hidden sm:flex flex-col items-end gap-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-bold text-tertiary">68% Completed</span>
+<span class="font-caption text-caption text-on-surface-variant">(34/50 lessons)</span>
+</div>
+<div class="w-40 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full" style="width: 68%;"></div>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-high hidden sm:block"></div>
+<a class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-colors" data-path="my-courses" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span class="hidden md:inline font-semibold">My Courses</span>
+</a>
+<div class="flex items-center gap-2 pl-2">
+<img class="w-8 h-8 rounded-full object-cover shadow-sm ring-2 ring-primary-container/20" data-alt="Close up portrait photograph of an ambitious university graduate student wearing a minimal linen collar shirt in soft warm academic studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3F2k3LlCxAt89e3_lysJS7pML6XXh0JgzuGlGUwV9Xu80axjoECCHjNRuLlkeKl3QYTAq-KnPTaZWKllrIJr6izJB0KtpJpSWKwjekz3uyYl5D8-YYC49ahv4XqrUFPLsYMKL5DELOnF7YVwUS0zIoPJtp0eI4DSLSR9dfn7m8KAa7LE1qxnVpPX8R4Ec11F-IlOvJeB8AG1mYVf1g-PV4t2vhlCx7-24zmQzN0ia"/>
+</div>
+</div>
+</header>
+<!-- Classroom Split Stage Layout -->
+<main class="w-full grid grid-cols-1 xl:grid-cols-12 min-h-[calc(100vh-60px)] bg-surface">
+<!-- Center Left Main Learning Canvas (approx 70% ~ 8 of 12 cols) -->
+<section class="xl:col-span-8 p-4 lg:p-6 flex flex-col gap-6 max-w-full overflow-hidden">
+<!-- High Fidelity Video Player Wrapper -->
+<div class="relative w-full rounded-2xl overflow-hidden bg-inverse-surface shadow-xl flex flex-col aspect-video select-none group">
+<!-- Live Video Mock Canvas -->
+<div class="relative w-full h-full flex items-center justify-center overflow-hidden bg-cover bg-center" data-alt="High contrast, sharp screen recording showing dark mode code editor with modern TypeScript and React components, clean syntax highlighting in warm pastel colors and terminal logs" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBHHUKv2sT6zrY4xmM38-q3FPShToqBrZervxN5aFVNm-OJ4gjkxNKRVzut3k_D7EdVO8hvLbiACP3S8U22ZSyP5pq1j_KfP2bPjpYZOeh4Sd80nitazCrfQTJhRfmFwpuLkKhH74_W0Bt8qiv5G2kqysVHpMJPEFzHuc8pz5qr-kcWiKqMxgkoYNMXiNBk5mwC8qC0BJ6I9cHPaFWyS0cdnM8cesNZaIb9dTGfbzSQ')">
+<div class="absolute inset-0 bg-inverse-surface/60 backdrop-blur-[2px]"></div>
+<!-- Subtle Top Overlay on Hover -->
+<div class="absolute top-0 left-0 right-0 p-5 bg-gradient-to-b from-inverse-surface/90 to-transparent flex items-start justify-between z-10 opacity-90 transition-opacity">
+<div class="flex items-center gap-3">
+<span class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-primary-container/90 text-on-primary font-caption text-caption font-semibold tracking-wide uppercase">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+                In Progress
+              </span>
+<h1 class="text-inverse-on-surface font-title-md text-title-md font-semibold tracking-tight truncate max-w-lg">
+                Lesson 4.2: Implementing JWT &amp; Refresh Token Rotation with HttpOnly Cookies
+              </h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg bg-inverse-surface/40 hover:bg-inverse-surface/80 text-inverse-on-surface transition-colors" title="Bookmark Timestamp">
+<span class="material-symbols-outlined text-[20px]">bookmark_add</span>
+</button>
+<button class="p-2 rounded-lg bg-inverse-surface/40 hover:bg-inverse-surface/80 text-inverse-on-surface transition-colors" title="Cinema Light Focus">
+<span class="material-symbols-outlined text-[20px]">lightbulb</span>
+</button>
+</div>
+</div>
+<!-- Central Play / Pause Quick Pulse Icon -->
+<button class="relative z-10 w-16 h-16 rounded-full bg-primary-container/90 hover:bg-primary-container hover:scale-105 active:scale-95 text-on-primary shadow-2xl flex items-center justify-center transition-all" id="mainPlayBtn">
+<span class="material-symbols-outlined text-[36px] translate-x-0.5" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<!-- Bottom Floating Video Controls Bar -->
+<div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-inverse-surface via-inverse-surface/80 to-transparent z-10 flex flex-col gap-2.5">
+<!-- Interactive Scrub Bar -->
+<div class="w-full group/scrub py-1 cursor-pointer flex items-center">
+<div class="relative w-full h-1.5 bg-inverse-on-surface/20 group-hover/scrub:h-2.5 rounded-full transition-all overflow-visible">
+<div class="h-full bg-primary-fixed-dim rounded-full relative" style="width: 50.1%;">
+<span class="absolute right-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-secondary-fixed shadow-md ring-2 ring-primary-container scale-0 group-hover/scrub:scale-100 transition-transform"></span>
+</div>
+</div>
+</div>
+<!-- Control Buttons & Metadata -->
+<div class="flex items-center justify-between text-inverse-on-surface">
+<div class="flex items-center gap-4">
+<button class="hover:text-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button class="hover:text-primary-fixed transition-colors" title="Skip Backward 10s">
+<span class="material-symbols-outlined text-[22px]">replay_10</span>
+</button>
+<button class="hover:text-primary-fixed transition-colors" title="Skip Forward 10s">
+<span class="material-symbols-outlined text-[22px]">forward_10</span>
+</button>
+<div class="flex items-center gap-1.5 group/vol">
+<span class="material-symbols-outlined text-[20px] text-inverse-on-surface/80">volume_up</span>
+<div class="w-16 h-1 bg-inverse-on-surface/30 rounded-full overflow-hidden">
+<div class="w-4/5 h-full bg-inverse-on-surface rounded-full"></div>
+</div>
+</div>
+<div class="font-caption text-caption font-mono text-inverse-on-surface/80">
+<span class="text-inverse-on-surface font-semibold">14:25</span> / 28:50
+                </div>
+</div>
+<div class="flex items-center gap-3">
+<!-- Playback Speed -->
+<button class="px-2 py-0.5 rounded text-caption font-label-sm font-semibold bg-inverse-surface/60 hover:bg-inverse-surface text-secondary-fixed transition-colors">
+                  1.25x
+                </button>
+<!-- Resolution -->
+<button class="px-2 py-0.5 rounded text-caption font-label-sm font-semibold bg-inverse-surface/60 hover:bg-inverse-surface text-inverse-on-surface/90 transition-colors">
+                  1080p HD
+                </button>
+<!-- Captions -->
+<button class="hover:text-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-[20px]">subtitles</span>
+</button>
+<!-- Fullscreen -->
+<button class="hover:text-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-[22px]">fullscreen</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Under Video Action Bar -->
+<div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold transition-all">
+<span class="material-symbols-outlined text-[18px]">skip_previous</span>
+            Previous Lesson
+          </button>
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm hover:shadow transition-all">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+            Mark as Complete &amp; Next
+          </button>
+</div>
+<div class="flex items-center gap-4">
+<!-- Autoplay Next Toggle -->
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Autoplay Next</span>
+<div class="relative">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</div>
+</label>
+<div class="h-5 w-px bg-surface-container"></div>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:text-primary font-label-sm text-label-sm font-semibold transition-colors">
+<span class="material-symbols-outlined text-[18px]">help_outline</span>
+            Ask a Question
+          </button>
+</div>
+</div>
+<!-- Tabbed Classroom Workspace Below Video -->
+<div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-6">
+<!-- Modern Pill Tabs -->
+<div class="flex items-center gap-2 p-1 bg-surface-container-low rounded-xl w-fit">
+<button class="px-4 py-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-2" id="tabBtn1" onclick="switchClassTab('overview')">
+<span class="material-symbols-outlined text-[18px]">description</span>
+            Lesson Overview &amp; Notes
+          </button>
+<button class="px-4 py-2 rounded-lg font-label-md text-label-md font-medium text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-2" id="tabBtn2" onclick="switchClassTab('resources')">
+<span class="material-symbols-outlined text-[18px]">folder_zip</span>
+            Downloadable Resources
+            <span class="px-1.5 py-0.5 rounded-full bg-surface-container text-caption font-caption text-on-surface-variant font-bold">3</span>
+</button>
+<button class="px-4 py-2 rounded-lg font-label-md text-label-md font-medium text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-2" id="tabBtn3" onclick="switchClassTab('discussion')">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+            Discussion &amp; Q&amp;A
+            <span class="px-1.5 py-0.5 rounded-full bg-secondary-fixed text-caption font-caption text-on-secondary-fixed font-bold">28</span>
+</button>
+</div>
+<!-- Tab Panel 1: Lesson Overview & Notes -->
+<div class="flex flex-col gap-6" id="tabPanelOverview">
+<!-- Lesson Info & Instructor Banner -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-full object-cover shadow-sm ring-2 ring-primary-container/20" data-alt="Professional warm academic headshot of experienced software engineer mentor smiling gently with glasses, soft studio illumination" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdpiFGcXPR587USdmPyX_IQBHVBab2K7Ew6DgcDRcH1wgxcAoWfa96oODnNO7pt_KdX7WuJcGZr18HcbgJ-VnnFiXgJzZyOLwXpXE07p_2ssqCnanV4q-X8QleVfZ_qeyAQcTu_pEOJNw-1TaaT2mNoPJEvcDoKvF4bSg6OO8cHJUHRTGa19PY0jvg1080AUSyMLwhu7F-l6gAG1Dk5VkiA79fS9YGxfeESRbG0l_c"/>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Engr. Tanvir Hasan</h3>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">Lead Instructor</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Senior Cloud &amp; Next.js Architect • Updated 3 days ago</p>
+</div>
+</div>
+<div class="flex items-center gap-2 self-start sm:self-auto">
+<span class="material-symbols-outlined text-tertiary text-[20px]">verified</span>
+<span class="font-caption text-caption text-tertiary font-semibold uppercase tracking-wider">Verified MERN Curriculum</span>
+</div>
+</div>
+<!-- Description & Takeaways -->
+<div class="flex flex-col gap-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Understanding JWTs &amp; HttpOnly Cookie Security Pattern</h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              In this core lesson, we dive deep into resilient authentication architectures for Next.js 14 and Node.js microservices. Rather than storing volatile JWT tokens in browser LocalStorage or SessionStorage—which leaves client applications vulnerable to Cross-Site Scripting (XSS)—we configure cryptographically signed, stateless access tokens alongside long-lived refresh tokens stored exclusively in strictly partitioned <code class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-caption text-primary">HttpOnly; Secure; SameSite=Lax</code> cookies.
+            </p>
+</div>
+<!-- Key Takeaways Metric / List Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="p-4 rounded-xl bg-surface-container flex flex-col gap-2">
+<div class="flex items-center gap-2 text-primary font-semibold font-title-md text-title-md">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+<span>Zero XSS Vulnerability</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Prevent client JavaScript context access to sensitive authentication state credentials.</p>
+</div>
+<div class="p-4 rounded-xl bg-surface-container flex flex-col gap-2">
+<div class="flex items-center gap-2 text-tertiary font-semibold font-title-md text-title-md">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+<span>Silent Rotation</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Axios response interceptor automatically captures 401s and requests fresh 15-minute access tokens.</p>
+</div>
+<div class="p-4 rounded-xl bg-surface-container flex flex-col gap-2">
+<div class="flex items-center gap-2 text-secondary font-semibold font-title-md text-title-md">
+<span class="material-symbols-outlined text-[20px]">key</span>
+<span>Stateless Verification</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Utilize RS256 asymmetric cryptographic keys for lightning-fast Edge API edge verification.</p>
+</div>
+</div>
+<!-- Code Snippet Box -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">terminal</span>
+                Next.js Route Handler Implementation (/api/auth/refresh/route.ts)
+              </span>
+<button class="text-caption font-caption text-primary hover:text-primary-container font-semibold transition-colors" onclick="navigator.clipboard.writeText('// Copied'); this.innerText='Copied!';">
+                Copy Code
+              </button>
+</div>
+<div class="rounded-xl overflow-hidden bg-inverse-surface text-inverse-on-surface font-mono text-caption p-4 shadow-inner">
+<pre class="overflow-x-auto leading-relaxed"><code><span class="text-tertiary-fixed-dim">import</span> { NextRequest, NextResponse } <span class="text-tertiary-fixed-dim">from</span> <span class="text-secondary-fixed">'next/server'</span>;
+<span class="text-tertiary-fixed-dim">import</span> { verifyRefreshToken, signAccessToken } <span class="text-tertiary-fixed-dim">from</span> <span class="text-secondary-fixed">'@/lib/jwt'</span>;
+
+<span class="text-tertiary-fixed-dim">export async function</span> <span class="text-primary-fixed">POST</span>(req: <span class="text-secondary-fixed-dim">NextRequest</span>) {
+  <span class="text-outline-variant">// Extract protected HttpOnly cookie securely</span>
+  <span class="text-tertiary-fixed-dim">const</span> refreshToken = req.cookies.get(<span class="text-secondary-fixed">'refreshToken'</span>)?.value;
+  <span class="text-tertiary-fixed-dim">if</span> (!refreshToken) <span class="text-tertiary-fixed-dim">return</span> NextResponse.json({ error: <span class="text-secondary-fixed">'Unauthorized'</span> }, { status: <span class="text-primary-fixed-dim">401</span> });
+
+  <span class="text-tertiary-fixed-dim">try</span> {
+    <span class="text-tertiary-fixed-dim">const</span> decoded = <span class="text-tertiary-fixed-dim">await</span> verifyRefreshToken(refreshToken);
+    <span class="text-tertiary-fixed-dim">const</span> newAccessToken = signAccessToken({ userId: decoded.sub, role: decoded.role });
+
+    <span class="text-tertiary-fixed-dim">return</span> NextResponse.json({ success: <span class="text-primary-fixed-dim">true</span>, accessToken: newAccessToken });
+  } <span class="text-tertiary-fixed-dim">catch</span> (err) {
+    <span class="text-tertiary-fixed-dim">return</span> NextResponse.json({ error: <span class="text-secondary-fixed">'Invalid token rotation signature'</span> }, { status: <span class="text-primary-fixed-dim">403</span> });
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<!-- Tab Panel 2: Downloadable Resources (Initially hidden) -->
+<div class="hidden flex flex-col gap-4" id="tabPanelResources">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md font-semibold text-on-surface">Included Class Lesson Assets</h3>
+<span class="font-caption text-caption text-on-surface-variant">All source files verified for Next.js 14+</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Resource Card 1 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container flex flex-col justify-between gap-4 transition-all">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">folder_zip</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-semibold text-on-surface truncate">auth-starter-repo.zip</h4>
+<span class="font-caption text-caption text-on-surface-variant">Source code • 4.2 MB</span>
+</div>
+</div>
+<button class="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm hover:shadow transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                Download Zip
+              </button>
+</div>
+<!-- Resource Card 2 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container flex flex-col justify-between gap-4 transition-all">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">picture_as_pdf</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-semibold text-on-surface truncate">JWT-Architecture.pdf</h4>
+<span class="font-caption text-caption text-on-surface-variant">Diagram cheat-sheet • 1.8 MB</span>
+</div>
+</div>
+<button class="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm hover:shadow transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                Download PDF
+              </button>
+</div>
+<!-- Resource Card 3 -->
+<div class="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container flex flex-col justify-between gap-4 transition-all">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">data_object</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-semibold text-on-surface truncate">Postman-Collection-v2.json</h4>
+<span class="font-caption text-caption text-on-surface-variant">API Tests • 320 KB</span>
+</div>
+</div>
+<button class="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm hover:shadow transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                Download JSON
+              </button>
+</div>
+</div>
+</div>
+<!-- Tab Panel 3: Discussion & Q&A (Initially hidden) -->
+<div class="hidden flex flex-col gap-6" id="tabPanelDiscussion">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md font-semibold text-on-surface">Community Questions &amp; Support</h3>
+<span class="font-caption text-caption text-on-surface-variant">Average response time: &lt; 2 hrs</span>
+</div>
+<!-- Ask a Question Input Box -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<textarea class="w-full h-24 p-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/20 placeholder:text-on-surface-variant/70 resize-none" placeholder="Have a doubt about cookie domain settings, token expiration, or SSR hydration? Ask here..."></textarea>
+<div class="flex items-center justify-between">
+<span class="font-caption text-caption text-on-surface-variant">Markdown formatting supported</span>
+<button class="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-sm text-label-sm font-semibold transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">send</span>
+                Post Question
+              </button>
+</div>
+</div>
+<!-- Thread List -->
+<div class="flex flex-col gap-4">
+<!-- Question 1 with Verified Instructor Reply -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-center gap-3">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Student headshot wearing casual modern attire in warm natural daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwcxf75FYunBEYCDSgm3GXYy_1jBTIFGYxDi1VSRAjLyB9ET00xh4ang4DqZJc8BpdSCcGadRH6gc5WT_C6ft-QYXVLbsuyfui-gkqoLY1ESu5SZ8F4S3wkyGLuH4av5aYsF_gB_sGhX_-3klUcSMn58ZG9rdsUAXIh_3lTTaSToV6210C7oH2Pa2eYTMuIXwpzNj2CFrENkQ2ZJSnPeo4_T1U9T5eQO2eVS8TSVVP"/>
+<div>
+<span class="font-title-md text-title-md font-semibold text-on-surface">Arifur Rahman</span>
+<span class="font-caption text-caption text-on-surface-variant ml-2">Asked 4 hours ago</span>
+</div>
+</div>
+<button class="flex items-center gap-1 text-on-surface-variant hover:text-primary font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[18px]">thumb_up</span>
+<span>14</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">
+                Why should we separate Access Tokens and Refresh Tokens? Can't we simply keep a 7-day JWT inside the HttpOnly cookie?
+              </p>
+<!-- Instructor Reply Box -->
+<div class="p-3.5 rounded-lg bg-surface-container-lowest flex flex-col gap-2 shadow-sm ml-4">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-bold">Instructor Verified</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Engr. Tanvir Hasan</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Great question Arifur! Long-lived tokens cannot be revoked immediately if a user's machine is compromised or permission levels change. A short-lived 15-minute Access Token minimizes risk, while the Refresh Token resides securely behind strict server-side validation checks.
+                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Center Right Sticky Curriculum Accordion Sidebar (approx 30% ~ 4 of 12 cols) -->
+<aside class="xl:col-span-4 p-4 lg:p-6 bg-surface-container-low flex flex-col gap-4 overflow-y-auto max-h-[calc(100vh-60px)] sticky top-[60px]">
+<!-- Header & Lesson Search -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">menu_book</span>
+<h2 class="font-title-md text-title-md font-bold text-on-surface">Course Curriculum</h2>
+</div>
+<button class="font-caption text-caption font-semibold text-primary hover:text-primary-container">
+            Collapse All
+          </button>
+</div>
+<!-- Search Lessons Input -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">search</span>
+<input class="w-full pl-9 pr-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container/20 shadow-sm" placeholder="Search lessons in this course..." type="text"/>
+</div>
+</div>
+<!-- Modules Accordion Stack -->
+<div class="flex flex-col gap-2.5">
+<!-- Module 1: Completed -->
+<details class="group rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<summary class="flex items-center justify-between p-3.5 cursor-pointer list-none select-none hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-tertiary text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div class="min-w-0">
+<h4 class="font-label-md text-label-md font-bold text-on-surface truncate">Module 1: Setup &amp; App Router</h4>
+<span class="font-caption text-caption text-tertiary font-semibold">5 / 5 Completed • 1h 20m</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-3 pt-0 flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant">
+<div class="p-2 rounded flex items-center justify-between text-tertiary">
+<span class="truncate">1.1 Introduction to Next.js 14 Paradigm</span>
+<span class="font-caption text-caption">12m</span>
+</div>
+</div>
+</details>
+<!-- Module 2: Completed -->
+<details class="group rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<summary class="flex items-center justify-between p-3.5 cursor-pointer list-none select-none hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-tertiary text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div class="min-w-0">
+<h4 class="font-label-md text-label-md font-bold text-on-surface truncate">Module 2: Server Actions &amp; Prisma</h4>
+<span class="font-caption text-caption text-tertiary font-semibold">8 / 8 Completed • 2h 45m</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-3 pt-0 flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant">
+<div class="p-2 rounded flex items-center justify-between text-tertiary">
+<span class="truncate">2.1 Postgres Schema Design with Prisma</span>
+<span class="font-caption text-caption">24m</span>
+</div>
+</div>
+</details>
+<!-- Module 3: Completed -->
+<details class="group rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<summary class="flex items-center justify-between p-3.5 cursor-pointer list-none select-none hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-tertiary text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div class="min-w-0">
+<h4 class="font-label-md text-label-md font-bold text-on-surface truncate">Module 3: State with Zustand</h4>
+<span class="font-caption text-caption text-tertiary font-semibold">6 / 6 Completed • 1h 50m</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-3 pt-0 flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant">
+<div class="p-2 rounded flex items-center justify-between text-tertiary">
+<span class="truncate">3.1 Global Stores &amp; Hydration Guards</span>
+<span class="font-caption text-caption">18m</span>
+</div>
+</div>
+</details>
+<!-- Module 4: Active Module (Expanded) -->
+<details class="group rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden ring-2 ring-primary-container/20" open="">
+<summary class="flex items-center justify-between p-3.5 cursor-pointer list-none select-none bg-surface-container transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">donut_large</span>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h4 class="font-label-md text-label-md font-bold text-on-surface truncate">Module 4: Authentication &amp; Security</h4>
+<span class="px-1.5 py-0.2 rounded bg-primary-container text-on-primary font-caption text-[10px] font-bold">Active</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant font-semibold">2 of 6 Lessons Completed (33%)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-2 flex flex-col gap-1.5">
+<!-- Lesson 4.1 Completed -->
+<a class="p-2.5 rounded-lg hover:bg-surface-container-low flex items-center justify-between gap-3 text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-tertiary text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-body-sm text-body-sm truncate text-on-surface-variant">4.1 Password Hashing with Bcrypt</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant shrink-0">18 min</span>
+</a>
+<!-- Lesson 4.2 CURRENT PLAYING (Active Highlighted) -->
+<div class="p-2.5 rounded-lg bg-surface shadow-sm ring-1 ring-primary-container flex items-center justify-between gap-3 text-on-surface font-semibold">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="flex items-center justify-center w-5 h-5 rounded-full bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</span>
+<span class="font-body-sm text-body-sm truncate text-primary font-bold">4.2 Implementing JWT &amp; Refresh Tokens</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-bold shrink-0">Playing</span>
+</div>
+<!-- Lesson 4.3 Locked -->
+<div class="p-2.5 rounded-lg opacity-70 flex items-center justify-between gap-3 text-on-surface-variant">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-[18px] text-outline">lock</span>
+<span class="font-body-sm text-body-sm truncate">4.3 NextAuth.js v5 Integration</span>
+</div>
+<span class="font-caption text-caption shrink-0">32 min</span>
+</div>
+<!-- Lesson 4.4 Locked -->
+<div class="p-2.5 rounded-lg opacity-70 flex items-center justify-between gap-3 text-on-surface-variant">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-[18px] text-outline">lock</span>
+<span class="font-body-sm text-body-sm truncate">4.4 Role-Based Access Control (RBAC)</span>
+</div>
+<span class="font-caption text-caption shrink-0">24 min</span>
+</div>
+<!-- Quiz 4 Locked -->
+<div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-secondary text-[18px]">quiz</span>
+<span class="font-body-sm text-body-sm truncate font-medium text-on-surface">Quiz 4: Security &amp; Auth Best Practices</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-caption font-caption text-secondary font-bold shrink-0">15 Qs</span>
+</div>
+</div>
+</details>
+<!-- Module 5: Locked -->
+<details class="group rounded-xl bg-surface-container-lowest shadow-sm opacity-60">
+<summary class="flex items-center justify-between p-3.5 cursor-not-allowed list-none select-none">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-[20px] text-outline">lock</span>
+<div class="min-w-0">
+<h4 class="font-label-md text-label-md font-semibold text-on-surface-variant truncate">Module 5: Payment Gateway &amp; Deployment</h4>
+<span class="font-caption text-caption text-outline">8 Lessons • Unlocks after Module 4</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">lock</span>
+</summary>
+</details>
+</div>
+<!-- Instructor Support Floating Banner -->
+<div class="mt-auto p-4 rounded-xl bg-surface-container flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">support_agent</span>
+</div>
+<div class="min-w-0">
+<h5 class="font-label-sm text-label-sm font-bold text-on-surface">Need 1-on-1 Mentor Support?</h5>
+<p class="font-caption text-caption text-on-surface-variant">Live office hours start today at 8:00 PM</p>
+</div>
+</div>
+</aside>
+</main>
+<!-- Interactive Tabs Vanilla JS Controller -->
+<script>
+    function switchClassTab(tabName) {
+      const pOverview = document.getElementById('tabPanelOverview');
+      const pResources = document.getElementById('tabPanelResources');
+      const pDiscussion = document.getElementById('tabPanelDiscussion');
+
+      const btn1 = document.getElementById('tabBtn1');
+      const btn2 = document.getElementById('tabBtn2');
+      const btn3 = document.getElementById('tabBtn3');
+
+      // Hide all panels
+      pOverview.classList.add('hidden');
+      pResources.classList.add('hidden');
+      pDiscussion.classList.add('hidden');
+
+      // Reset button styles
+      [btn1, btn2, btn3].forEach(btn => {
+        btn.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-medium text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-2";
+      });
+
+      // Activate chosen tab
+      if (tabName === 'overview') {
+        pOverview.classList.remove('hidden');
+        btn1.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-2";
+      } else if (tabName === 'resources') {
+        pResources.classList.remove('hidden');
+        btn2.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-2";
+      } else if (tabName === 'discussion') {
+        pDiscussion.classList.remove('hidden');
+        btn3.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-2";
+      }
+    }
+  </script>
+</div></main></div>
+</body></html>

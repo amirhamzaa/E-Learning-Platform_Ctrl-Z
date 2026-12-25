@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary":"#805533","secondary-fixed":"#ffdcc5","primary-container":"#6b4226","on-surface":"#1a1c1a","inverse-primary":"#f4ba96","on-error":"#ffffff","primary":"#502c12","tertiary-container":"#385238","outline":"#83746c","secondary-container":"#fdc39a","secondary-fixed-dim":"#f4bb92","error":"#ba1a1a","on-primary":"#ffffff","on-primary-container":"#e9b08c","error-container":"#ffdad6","tertiary":"#223b22","surface-container-high":"#e9e8e5","on-tertiary-container":"#a6c4a3","on-error-container":"#93000a","tertiary-fixed-dim":"#b0cfad","inverse-surface":"#2f312f","on-secondary-fixed":"#301400","tertiary-fixed":"#ccebc7","on-primary-fixed-variant":"#653d22","primary-fixed-dim":"#f4ba96","inverse-on-surface":"#f2f1ee","surface":"#faf9f6","primary-fixed":"#ffdbc7","on-tertiary-fixed":"#07200b","on-secondary":"#ffffff","surface-container-low":"#f4f3f1","surface-container":"#efeeeb","outline-variant":"#d5c3b9","surface-bright":"#faf9f6","surface-variant":"#e3e2e0","on-secondary-fixed-variant":"#653d1e","surface-tint":"#805437","on-surface-variant":"#51443d","surface-container-highest":"#e3e2e0","on-tertiary-fixed-variant":"#334d33","on-background":"#1a1c1a","background":"#faf9f6","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","on-secondary-container":"#794e2e","surface-dim":"#dbdad7","on-primary-fixed":"#311300"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","space-md":"1rem","gutter-mobile":"1rem","margin-mobile":"1rem","margin-tablet":"1.75rem","space-lg":"1.5rem","margin":"2.5rem","space-xl":"2.5rem"},"fontFamily":{"headline-lg-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"caption":["Plus Jakarta Sans"]},"fontSize":{"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"600"}],"display-hero-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"700"}],"display-hero":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"500"}],"caption":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-low z-50 flex flex-col justify-between overflow-y-auto shadow-[0_1px_8px_rgba(107,66,38,0.04)]"><div class="flex flex-col p-space-md"><div class="flex items-center gap-space-sm px-space-xs py-space-sm mb-space-md"><img alt="Shikhbe Shobai Logo" class="w-auto object-contain h-11 block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcWsjejRrSQDvnY9IK9Dx562gffEVP-JZWtHXryb2Ci0VAqkpqixKgPmkEyoBTTa7WSrSmSGkpSzSDGrH7NEaMGydW4b1bWQmru1WCouI3DmyMef4jb9Xha86QZ_q00tefvDKg_RdEkWXL3gV_gRQ96NIRCxl0cczf_k0RhVO8fHZVT5YZTFkuuYk79-9tjXEN8iH7xmd1LQYDBplFPESUtwP8kjxSM3RQW3Gfi5NKhHIuI9q1iYTsMw"/></div><div class="mb-space-md px-space-xs"><div class="flex items-center justify-between p-space-xs bg-surface-container rounded-xl"><span class="px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm">Student</span><a class="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors" data-path="instructor-dashboard" href="#">Instructor</a><a class="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors" data-path="admin-portal" href="#">Admin</a></div></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-title-md shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="student-overview" href="#"><span class="material-symbols-outlined text-[20px]">space_dashboard</span><span>Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="my-courses" href="#"><span class="material-symbols-outlined text-[20px]">school</span><span>My Courses</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="browse-courses" href="#"><span class="material-symbols-outlined text-[20px]">explore</span><span>Browse Courses</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="live-classes" href="#"><span class="material-symbols-outlined text-[20px]">videocam</span><span>Live Classes</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="class-recordings" href="#"><span class="material-symbols-outlined text-[20px]">play_lesson</span><span>Class Recordings</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="my-attendance" href="#"><span class="material-symbols-outlined text-[20px]">event_available</span><span>My Attendance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="my-progress" href="#"><span class="material-symbols-outlined text-[20px]">trending_up</span><span>My Progress</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="assignments" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span>Assignments</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="quizzes-and-exams" href="#"><span class="material-symbols-outlined text-[20px]">quiz</span><span>Quizzes &amp; Exams</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="certificates" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span>Certificates</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="wishlist" href="#"><span class="material-symbols-outlined text-[20px]">bookmark_added</span><span>Wishlist</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payments-and-orders" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Payments &amp; Orders</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="notifications" href="#"><span class="material-symbols-outlined text-[20px]">notifications</span><span>Notifications</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="profile-settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span>Profile Settings</span></a></nav></div><div class="p-space-md"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors" data-path="login" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span>Logout</span></a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,66,38,0.05)] z-40 flex items-center justify-between px-space-lg"><div class="relative w-80"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">search</span><input class="w-full pl-9 pr-space-sm py-1.5 rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container/20 transition-all" placeholder="Search lessons, assignments..." type="text"/></div><div class="flex items-center gap-space-md"><a class="hidden sm:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm" data-path="live-classes" href="#"><span class="material-symbols-outlined text-[16px]">fiber_manual_record</span>Live Session</a><a class="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="notifications" href="#"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary-container"></span></a><a class="flex items-center gap-space-xs" data-path="profile-settings" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxh2xPD8OzmD68IDSsyl7otQbqsER8m4VgiS-7lDE-V6qMlSkJxWkPzan5Op4_wY7RXU4IP_VFJHzDp8i7gEdH6Np_bu_98fciuom0u8OLXug-IyvYYLR_9UukfL3xz_elj9k2XgNPBsyliE04eYnDDh6Zk1AQTOAxwKQNjtiJOq33Iibmz902VeicjqecxnS8TBXFA9XLr11x0fj9kZ3NUARZwXBCRFfG96ABob8a"/><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Student Learner</span><span class="font-caption text-caption text-secondary font-medium">ID: SS-84920</span></div></a></div></header><main class="relative pt-16 w-full px-gutter py-space-lg bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full -mt-2">
+<!-- TOP LIVESTREAM HEADER BAR -->
+<header class="w-full bg-surface-container-lowest rounded-xl shadow-sm px-space-md py-space-sm mb-space-md flex flex-wrap items-center justify-between gap-y-3">
+<!-- Left: Brand Logo & Session Title Meta -->
+<div class="flex items-center gap-space-md min-w-0">
+<!-- Uploaded Brand Logo strictly used here -->
+<div class="flex items-center shrink-0 pr-space-xs">
+<img alt="Shikhbe Shobai" class="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBeDLZ8vLn6BQ3E9WmfIF_OzW2RiuYWzar7qduFlgjCmavEYa1Vyi5B6nArKRpjIuoMm0nQspUAIhy9oVJiV-QbiwRztGA_iB-AizN8QY7VGvXH7jOzYHu_vfX7cNUCU25KGhs7Vc8I6ejfKNPieIgwlK2_NapUrU4iL7CzPJkh_0WgAKD5rTXwXiUCxpMaTtetg4YR03My1iXI7j2rH26DiI20ObTUppmVkfqqUNUb1VPyhvlZ_-YsA"/>
+</div>
+<div class="h-7 w-px bg-surface-container shrink-0"></div>
+<!-- Live Indicator & Title details -->
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold uppercase tracking-wider shrink-0 animate-pulse">
+<span class="w-2 h-2 rounded-full bg-error inline-block"></span>
+          LIVE
+        </span>
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs truncate">
+<h1 class="font-title-md text-title-md text-on-surface truncate">Batch #SS-MERN-102: Masterclass on Microservices &amp; Docker Deployment</h1>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption shrink-0">Bengali / English</span>
+</div>
+<p class="font-caption text-caption text-secondary flex items-center gap-1.5 truncate">
+<span class="material-symbols-outlined text-[14px]">school</span>
+            Lead Mentor: Engr. Tanvir Hasan (Senior Cloud Solutions Architect)
+          </p>
+</div>
+</div>
+</div>
+<!-- Right: Network, Timer, and Session Exit Controls -->
+<div class="flex items-center gap-space-md shrink-0">
+<!-- Network Quality Metric -->
+<div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-tertiary text-[18px]">wifi</span>
+<span>HD • 24ms (Optimal)</span>
+</div>
+<!-- Duration Timer -->
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-title-md text-title-md">
+<span class="material-symbols-outlined text-primary-container text-[18px]">timer</span>
+<span class="font-mono font-semibold text-[14px]" id="sessionTimer">01:24:18</span>
+</div>
+<!-- Exit Button with Modal Confirmation Trigger -->
+<button class="flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-error-container/40 text-error hover:bg-error hover:text-on-error transition-all font-label-md text-label-md font-semibold" onclick="document.getElementById('leaveModal').classList.toggle('hidden')">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Leave Class</span>
+</button>
+</div>
+</header>
+<!-- MAIN CLASSROOM SPLIT STAGE -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md w-full items-start">
+<!-- LEFT / CENTER: MAIN VIDEO STAGE & DOCKED CONTROLS (8.5 cols ≈ 71%) -->
+<section class="xl:col-span-8 flex flex-col gap-space-md min-w-0">
+<!-- THE BROADCAST SCREEN CANVAS -->
+<div class="relative w-full aspect-video rounded-xl overflow-hidden bg-inverse-surface shadow-md group">
+<!-- Screen Share / Architectural Slide Live View -->
+<div class="w-full h-full relative flex items-center justify-center bg-gradient-to-br from-[#1c1d1c] via-[#242724] to-[#151715]">
+<!-- Realistic Microservices Architecture Graphic Presentation -->
+<div class="w-full h-full p-6 md:p-10 flex flex-col justify-between select-none">
+<!-- Diagram Stage Top Meta -->
+<div class="flex items-center justify-between text-surface-container-highest/60 font-mono text-[12px]">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary-fixed-dim">screen_share</span>
+                Mentor Screen: VS Code &amp; Docker Daemon Architecture
+              </span>
+<span class="bg-surface/10 px-2 py-0.5 rounded text-surface">1920x1080 @ 60fps</span>
+</div>
+<!-- Conceptual Visual Diagram of Docker Swarm & Node Services -->
+<div class="grid grid-cols-3 gap-4 md:gap-6 my-auto max-w-2xl mx-auto w-full">
+<!-- Client Request -->
+<div class="p-3.5 rounded-lg bg-surface-container-lowest/10 backdrop-blur border-l-2 border-secondary flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-secondary text-[28px] mb-1">devices</span>
+<span class="font-label-sm text-surface text-[12px] font-semibold">API Gateway</span>
+<span class="font-caption text-surface-container-highest/70 text-[10px]">Nginx Reverse Proxy:80</span>
+</div>
+<!-- Docker Container Cluster -->
+<div class="p-3.5 rounded-lg bg-surface-container-lowest/10 backdrop-blur border-l-2 border-tertiary-fixed-dim flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[28px] mb-1">memory</span>
+<span class="font-label-sm text-surface text-[12px] font-semibold">Auth &amp; User Service</span>
+<span class="font-caption text-surface-container-highest/70 text-[10px]">Node.js Express Pod (3)</span>
+</div>
+<!-- Database Tier -->
+<div class="p-3.5 rounded-lg bg-surface-container-lowest/10 backdrop-blur border-l-2 border-primary-fixed-dim flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-primary-fixed-dim text-[28px] mb-1">database</span>
+<span class="font-label-sm text-surface text-[12px] font-semibold">Replica Database</span>
+<span class="font-caption text-surface-container-highest/70 text-[10px]">MongoDB Shard Cluster</span>
+</div>
+</div>
+<!-- Terminal output overlay at bottom of slides -->
+<div class="bg-inverse-surface/90 rounded-lg p-2.5 font-mono text-[11px] text-tertiary-fixed flex items-center justify-between border-t border-surface/10">
+<span class="truncate">$ docker-compose -f docker-compose.prod.yml up -d --scale user-service=3</span>
+<span class="text-surface-dim text-[10px] shrink-0 ml-2">✓ Containers healthy</span>
+</div>
+</div>
+<!-- MENTOR PICTURE-IN-PICTURE WEBCAM (Floating in upper right) -->
+<div class="absolute top-4 right-4 w-44 md:w-56 aspect-[4/3] rounded-xl overflow-hidden shadow-xl ring-2 ring-primary-container/40 z-20 group-hover:scale-105 transition-all">
+<img class="w-full h-full object-cover" data-alt="Engr. Tanvir Hasan, a polite professional South Asian male IT instructor in his mid-30s wearing modern glasses and headphones, explaining code with natural hand gestures in a sleek warm-lit technical home studio with dual monitors and warm soft mahogany bookshelves." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpZQxOr08uAitQ7fo-KIoTjyx0bcMGrsfPyTk6DjlwF-ysWKKpKv8XyemflPD7YGf9smkw5dIU6PoS0z6t9BrdF4y_QqVO-q3SwWn3rlH-q2LYDSyvd40gX1Ipp40_Uov_mkAmAM2IkhQSj18pn9XeFKxf7MvJiuXVpdD5Zz4sER5dMoV5ncGrW1Q_NBdBVKwAaObao9rFf3sTlamh2LQ0ExeF4TTKvXV8tW-wy1hw"/>
+<div class="absolute bottom-2 left-2 right-2 px-2 py-0.5 rounded bg-inverse-surface/85 backdrop-blur flex items-center justify-between text-inverse-on-surface">
+<span class="font-label-sm text-[11px] font-medium truncate">Engr. Tanvir Hasan (Host)</span>
+<span class="material-symbols-outlined text-[13px] text-tertiary-fixed-dim">mic</span>
+</div>
+</div>
+<!-- TOP LEFT RECORDING BADGE -->
+<div class="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1 rounded-full bg-inverse-surface/80 backdrop-blur text-inverse-on-surface font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+<span class="font-medium tracking-wide">REC • Cloud 1080p</span>
+</div>
+</div>
+<!-- DOCKED INTERACTIVE ACTION BAR (FLOATING OVERLAY BOTTOM) -->
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 px-3 py-2 rounded-2xl bg-inverse-surface/90 backdrop-blur-md shadow-2xl flex items-center gap-1.5 md:gap-2.5 max-w-[94%] overflow-x-auto">
+<!-- Mic Control -->
+<button class="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-inverse-on-surface transition-colors" id="micBtn" onclick="toggleMic()" title="Toggle Microphone">
+<span class="material-symbols-outlined text-[20px]" id="micIcon">mic</span>
+</button>
+<!-- Camera Control -->
+<button class="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-inverse-on-surface transition-colors" id="camBtn" onclick="toggleCam()" title="Toggle Camera">
+<span class="material-symbols-outlined text-[20px]" id="camIcon">videocam</span>
+</button>
+<div class="h-6 w-px bg-surface-container-highest/30 mx-0.5"></div>
+<!-- Screen Share Button -->
+<button class="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-inverse-on-surface transition-colors" title="Present Screen">
+<span class="material-symbols-outlined text-[20px]">screen_share</span>
+</button>
+<!-- Digital Whiteboard -->
+<button class="hidden sm:flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-inverse-on-surface transition-colors" title="Shared Whiteboard">
+<span class="material-symbols-outlined text-[20px]">draw</span>
+</button>
+<!-- Raise Hand with Counter Badge -->
+<button class="relative flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-surface-container-highest/20 hover:bg-secondary text-inverse-on-surface transition-colors" onclick="toggleRaiseHand(this)" title="Raise Hand">
+<span class="material-symbols-outlined text-[20px]">front_hand</span>
+<span class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-secondary-container text-on-secondary-container font-caption text-[10px] font-bold">3</span>
+</button>
+<!-- Quick Emoji Reactions Picker -->
+<div class="relative group/emojis">
+<button class="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-inverse-on-surface transition-colors" title="Send Reaction">
+<span class="material-symbols-outlined text-[20px]">mood</span>
+</button>
+<!-- Hover Floating Reaction Emojis -->
+<div class="absolute bottom-14 left-1/2 -translate-x-1/2 hidden group-hover/emojis:flex items-center gap-1.5 p-2 rounded-xl bg-inverse-surface shadow-xl">
+<button class="hover:scale-125 transition-transform text-lg" onclick="sendFlyReaction('👏')">👏</button>
+<button class="hover:scale-125 transition-transform text-lg" onclick="sendFlyReaction('❤️')">❤️</button>
+<button class="hover:scale-125 transition-transform text-lg" onclick="sendFlyReaction('🔥')">🔥</button>
+<button class="hover:scale-125 transition-transform text-lg" onclick="sendFlyReaction('💡')">💡</button>
+<button class="hover:scale-125 transition-transform text-lg" onclick="sendFlyReaction('🚀')">🚀</button>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-highest/30 mx-0.5"></div>
+<!-- Settings -->
+<button class="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-inverse-on-surface transition-colors" title="Audio &amp; Video Settings">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+<!-- Flying Reaction Notification Overlay Anchor -->
+<div class="absolute inset-0 pointer-events-none overflow-hidden z-40" id="flyingReactionsContainer"></div>
+</div>
+<!-- UNDER-VIDEO INFORMATIONAL & RESOURCE STRIP -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md w-full">
+<!-- Topic Outline Card -->
+<div class="md:col-span-2 p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wide text-secondary font-semibold">Active Syllabus Topic</span>
+<span class="font-caption text-caption text-on-surface-variant">Module 07 of 14</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-2">Docker Multi-Stage Builds &amp; Microservices Orchestration</h2>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mb-3">
+<span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span>
+<span>1. Multi-Stage Dockerfile optimizations</span>
+<span class="text-surface-variant">•</span>
+<span class="text-primary-container font-semibold">2. Live Docker Compose cluster setup</span>
+</div>
+</div>
+<!-- Pinned Github Code Repo Pill -->
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-primary-container text-[20px]">terminal</span>
+<span class="font-mono text-[13px] text-on-surface truncate">github.com/shikhbe-shobai/docker-mern-microservices-batch102</span>
+</div>
+<button class="shrink-0 ml-2 px-2.5 py-1 rounded bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-secondary transition-colors" onclick="navigator.clipboard.writeText('https://github.com/shikhbe-shobai/docker-mern-microservices-batch102'); alert('Repository URL copied!');">
+              Copy Repo
+            </button>
+</div>
+</div>
+<!-- Next Q&A Schedule & Homework Notice Card -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wide text-secondary font-semibold">Live Q&amp;A Break</span>
+<div class="mt-2 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-primary-container">12:40</span>
+<span class="font-caption text-caption text-on-surface-variant">minutes remaining</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Mentors will address the top upvoted questions from the live Q&amp;A panel.
+            </p>
+</div>
+<div class="pt-3">
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full w-2/3"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- RIGHT: INTERACTIVE PANEL SIDEBAR (3.5 cols ≈ 29%) -->
+<aside class="xl:col-span-4 flex flex-col h-[780px] rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<!-- Interactive Sidebar Tabbed Navigation -->
+<div class="flex items-center justify-between px-space-sm pt-space-sm pb-1 bg-surface-container-low shrink-0">
+<div class="flex items-center gap-1 w-full">
+<button class="flex-1 py-2 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold text-center shadow-sm transition-all flex items-center justify-center gap-1.5" id="tabChatBtn" onclick="switchSidebarTab('chat')">
+<span class="material-symbols-outlined text-[17px]">chat_bubble</span>
+<span>Chat (142)</span>
+</button>
+<button class="flex-1 py-2 px-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:text-on-surface text-center transition-all flex items-center justify-center gap-1.5" id="tabParticipantsBtn" onclick="switchSidebarTab('participants')">
+<span class="material-symbols-outlined text-[17px]">group</span>
+<span>Roster (148)</span>
+</button>
+<button class="flex-1 py-2 px-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:text-on-surface text-center transition-all flex items-center justify-center gap-1.5" id="tabPollsBtn" onclick="switchSidebarTab('polls')">
+<span class="material-symbols-outlined text-[17px]">poll</span>
+<span>Polls (1)</span>
+</button>
+</div>
+</div>
+<!-- TAB 1: LIVE CHAT VIEW -->
+<div class="flex-1 flex flex-col overflow-hidden" id="sidebarChatView">
+<!-- Pinned Announcement Box -->
+<div class="px-space-md py-2.5 bg-primary-fixed/30 flex items-start gap-2.5 shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[18px] shrink-0 mt-0.5">push_pin</span>
+<div class="min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-[11px] font-bold text-primary-container uppercase">Pinned by Moderator</span>
+<span class="font-caption text-caption text-secondary">10:15 PM</span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface leading-snug">
+              Welcome everyone! Code repository link is pinned below the stream. Post technical inquiries in the Q&amp;A tab for prioritized answers.
+            </p>
+</div>
+</div>
+<!-- Chat Messages Stream (Scrollable) -->
+<div class="flex-1 p-space-md overflow-y-auto flex flex-col gap-space-sm" id="chatMessageContainer">
+<!-- Message 1: Student -->
+<div class="flex items-start gap-2.5 group">
+<img class="w-8 h-8 rounded-full object-cover shrink-0" data-alt="Close-up avatar photo of a young university student named Rafiqul Islam wearing glasses with a friendly smile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmXLY0U5DVemDDQ9Ntfv9jaUdvcKSRbvKZRiPtinduWL8QffKDDz_S8AUxebbBIfgzIyJmam_gzRpvvZ0uTKoqtrrfLK0-n0kmWLIzQlrYKNNmVxtjAgj3LjcHgfSTrIqlD3iUInizD_8oaEZTEyWQw53fva41d3-Sv6dP1dz0naeDRsqTeVSQjvFA-Sk2V8yNKgG3_Z8yINOvRVhTWRPaYQTo5H2gnjLwFaHfZpkN"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-baseline gap-2">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Rafiqul Islam</span>
+<span class="font-caption text-caption text-on-surface-variant">01:14:10</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface bg-surface-container-low p-2 rounded-lg mt-0.5">
+                Bhaiya, will Docker Compose auto-restart on a DigitalOcean droplet if a node service crashes?
+              </p>
+</div>
+</div>
+<!-- Message 2: Teaching Assistant Response -->
+<div class="flex items-start gap-2.5">
+<img class="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-secondary" data-alt="Avatar portrait of Shikhbe Shobai assistant mentor Fahmida Rahman smiling warmly with studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiOu09P6_Qg7trztp5s_2bcZ0AB9GnxcvIq7FXZVmcv6jh2cvGaYM3OTRV7f0FaxA22QZvpdjbU1fQMD4spNaS2P87dAusJxLuFWpQN6pZl3aQZmRHh4lEESoDpRfTCWbjnjCEVW3zfgCy8iWh6BuhdqqFS4RXluQYkK5i1kPGE5q8EsrqzuZATAuz7XSE5dS7K3NG9SR64x1gfBMD1WVvMdw7YUD-dpinLU0SVAvq"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-baseline gap-2">
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Fahmida Rahman (Teaching Assistant)</span>
+<span class="font-caption text-caption text-on-surface-variant">01:15:02</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface bg-secondary-fixed/20 p-2 rounded-lg mt-0.5">
+                @Rafiqul Yes! If you configure <code class="bg-surface px-1 py-0.5 rounded font-mono text-[11px]">restart: always</code> or <code class="bg-surface px-1 py-0.5 rounded font-mono text-[11px]">unless-stopped</code> inside the compose file. Tanvir Bhai is about to showcase this now.
+              </p>
+</div>
+</div>
+<!-- Message 3: Student in Bengali -->
+<div class="flex items-start gap-2.5">
+<img class="w-8 h-8 rounded-full object-cover shrink-0" data-alt="Profile headshot of a female web learner Farhana Akter in formal attire" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr_AhOZmcBcQ1jWg9ekTzuh-1Q47Y1Lsy4fhkKc78lHTzZ4hdM4t6u5saTmqeDqgQLbQrY5nagPXfeSloKVPz-ZAvMoIsjidYIAZJLbcLtTkPmfbg6h4eWHkLxNAcnHpY1uQXNHDcx4I0mB1Hoi6RuGdStB6pRkwl7aGLeoWiVP5f8g85dBUtXExT8z3lmaJtitYcIPTNWTxPvJ85NfuhCFvZ2jy9-C7fqyYVN-w4g"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-baseline gap-2">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Farhana Akter</span>
+<span class="font-caption text-caption text-on-surface-variant">01:18:22</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface bg-surface-container-low p-2 rounded-lg mt-0.5">
+                আজকের সেশনটির রেকর্ডিং এবং প্রজেক্ট ফাইল কাল কয়টায় ড্যাশবোর্ডে আপলোড হবে?
+              </p>
+</div>
+</div>
+<!-- Message 4: Student in English -->
+<div class="flex items-start gap-2.5">
+<img class="w-8 h-8 rounded-full object-cover shrink-0" data-alt="Casual headshot of Mahbub Alam, a software trainee with headphones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZsJkFVvDr_JVFTZ-92rBaHrMbDFfdZM0Os712GFgeYWYMzMM1IaIX84E9xCDfRTz1UiN6IPe72Gez7PIk-ZB8eCHEHXVOQgu47mvA7yrd6xyx61qEJ0_Z8VlryTtRZCHcP-JnhxtqBYnE6FzyR_bi4XzzlCZPdtULUihdlM7hX6NG_17aOmK_iA_t2lft0srBuTOhryWCN0vV9OJqRtV1J8UxRjW1ltAFIXoPuoEh"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-baseline gap-2">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Mahbub Alam</span>
+<span class="font-caption text-caption text-on-surface-variant">01:21:40</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface bg-surface-container-low p-2 rounded-lg mt-0.5">
+                Architecture diagram looks crystal clear! Love the explanation on multi-stage build cache invalidation. 🔥
+              </p>
+</div>
+</div>
+</div>
+<!-- Chat Input Form -->
+<div class="p-space-sm bg-surface-container-lowest shrink-0">
+<form class="flex flex-col gap-1.5 p-2 rounded-xl bg-surface-container-low" onsubmit="postChatMessage(event)">
+<input autocomplete="off" class="w-full bg-transparent border-0 focus:outline-none font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant px-1" id="chatInputText" placeholder="Ask mentor or batchmates in English or বাংলা..." type="text"/>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant" title="Insert Code Snippet" type="button">
+<span class="material-symbols-outlined text-[18px]">code</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant" title="Emoji" type="button">
+<span class="material-symbols-outlined text-[18px]">sentiment_satisfied</span>
+</button>
+</div>
+<button class="px-3 py-1 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-secondary flex items-center gap-1 transition-colors" type="submit">
+<span>Send</span>
+<span class="material-symbols-outlined text-[14px]">send</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- TAB 2: PARTICIPANTS ROSTER (Hidden by default) -->
+<div class="hidden flex-1 flex flex-col p-space-md overflow-y-auto" id="sidebarParticipantsView">
+<div class="flex items-center justify-between mb-3 text-secondary font-label-sm text-label-sm">
+<span>Mentors &amp; Hosts (2)</span>
+</div>
+<!-- Mentor Row -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low mb-2">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<div>
+<p class="font-label-sm text-label-sm font-semibold text-on-surface">Engr. Tanvir Hasan</p>
+<p class="font-caption text-caption text-secondary">Host • Presenting</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-tertiary text-[18px]">mic</span>
+</div>
+<div class="flex items-center justify-between mb-2 mt-4 text-on-surface-variant font-label-sm text-label-sm">
+<span>Students Online (146)</span>
+</div>
+<!-- Student Rows -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between p-2 rounded hover:bg-surface-container-low transition-colors">
+<span class="font-body-sm text-body-sm text-on-surface">You (SS-84920)</span>
+<span class="material-symbols-outlined text-error text-[16px]">mic_off</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded hover:bg-surface-container-low transition-colors">
+<span class="font-body-sm text-body-sm text-on-surface">Rafiqul Islam</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[16px]">front_hand</span>
+<span class="material-symbols-outlined text-error text-[16px]">mic_off</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 rounded hover:bg-surface-container-low transition-colors">
+<span class="font-body-sm text-body-sm text-on-surface">Farhana Akter</span>
+<span class="material-symbols-outlined text-error text-[16px]">mic_off</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded hover:bg-surface-container-low transition-colors">
+<span class="font-body-sm text-body-sm text-on-surface">Mahbub Alam</span>
+<span class="material-symbols-outlined text-error text-[16px]">mic_off</span>
+</div>
+</div>
+</div>
+<!-- TAB 3: POLLS & VOTING (Hidden by default) -->
+<div class="hidden flex-1 flex flex-col p-space-md overflow-y-auto" id="sidebarPollsView">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">Active Poll</span>
+<span class="font-caption text-caption text-on-surface-variant">142 votes</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface">Have you configured Docker Desktop on your local machine?</h3>
+<!-- Poll Options -->
+<div class="flex flex-col gap-2.5 mt-1">
+<!-- Option 1 -->
+<div>
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-1 text-on-surface">
+<span>Yes, running smoothly</span>
+<span class="font-bold text-primary-container">78%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-2">
+<div class="bg-primary-container h-full rounded-full" style="width: 78%"></div>
+</div>
+</div>
+<!-- Option 2 -->
+<div>
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-1 text-on-surface">
+<span>Currently setting it up</span>
+<span class="font-bold text-secondary">16%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-2">
+<div class="bg-secondary h-full rounded-full" style="width: 16%"></div>
+</div>
+</div>
+<!-- Option 3 -->
+<div>
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-1 text-on-surface">
+<span>Facing WSL2 / Virtualization errors</span>
+<span class="font-bold text-error">6%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-2">
+<div class="bg-error h-full rounded-full" style="width: 6%"></div>
+</div>
+</div>
+</div>
+<button class="mt-2 py-2 w-full rounded-lg bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-colors">
+            Change My Vote
+          </button>
+</div>
+</div>
+</aside>
+</div>
+<!-- LEAVE CLASS CONFIRMATION MODAL -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm hidden" id="leaveModal">
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-2xl max-w-md w-full mx-4">
+<div class="w-12 h-12 rounded-full bg-error-container/40 text-error flex items-center justify-center mb-space-sm">
+<span class="material-symbols-outlined text-[28px]">warning</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Leave Live Class?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-md">
+        Your live attendance will be recorded up to this minute. You can re-join before the session concludes or watch the archive recording tomorrow.
+      </p>
+<div class="flex items-center justify-end gap-space-sm">
+<button class="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="document.getElementById('leaveModal').classList.add('hidden')">
+          Stay in Class
+        </button>
+<a class="px-4 py-2 rounded-lg bg-error text-on-error font-label-md text-label-md font-semibold hover:bg-error/90 transition-colors" data-path="my-courses" href="#">
+          Confirm &amp; Exit
+        </a>
+</div>
+</div>
+</div>
+<!-- INLINE CLIENT SCRIPTS FOR CLASSROOM INTERACTIONS -->
+<script>
+    // Tab switching for sidebar
+    function switchSidebarTab(tabName) {
+      const chatView = document.getElementById('sidebarChatView');
+      const participantsView = document.getElementById('sidebarParticipantsView');
+      const pollsView = document.getElementById('sidebarPollsView');
+
+      const tabChatBtn = document.getElementById('tabChatBtn');
+      const tabParticipantsBtn = document.getElementById('tabParticipantsBtn');
+      const tabPollsBtn = document.getElementById('tabPollsBtn');
+
+      // Reset views
+      chatView.classList.add('hidden');
+      participantsView.classList.add('hidden');
+      pollsView.classList.add('hidden');
+
+      // Reset buttons
+      [tabChatBtn, tabParticipantsBtn, tabPollsBtn].forEach(btn => {
+        btn.className = "flex-1 py-2 px-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:text-on-surface text-center transition-all flex items-center justify-center gap-1.5";
+      });
+
+      const activeBtnClass = "flex-1 py-2 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold text-center shadow-sm transition-all flex items-center justify-center gap-1.5";
+
+      if (tabName === 'chat') {
+        chatView.classList.remove('hidden');
+        tabChatBtn.className = activeBtnClass;
+      } else if (tabName === 'participants') {
+        participantsView.classList.remove('hidden');
+        tabParticipantsBtn.className = activeBtnClass;
+      } else if (tabName === 'polls') {
+        pollsView.classList.remove('hidden');
+        tabPollsBtn.className = activeBtnClass;
+      }
+    }
+
+    // Toggle Mic
+    let isMicMuted = true;
+    function toggleMic() {
+      isMicMuted = !isMicMuted;
+      const btn = document.getElementById('micBtn');
+      const icon = document.getElementById('micIcon');
+      if (isMicMuted) {
+        icon.innerText = 'mic_off';
+        btn.classList.add('text-error');
+      } else {
+        icon.innerText = 'mic';
+        btn.classList.remove('text-error');
+      }
+    }
+
+    // Toggle Camera
+    let isCamOff = false;
+    function toggleCam() {
+      isCamOff = !isCamOff;
+      const btn = document.getElementById('camBtn');
+      const icon = document.getElementById('camIcon');
+      if (isCamOff) {
+        icon.innerText = 'videocam_off';
+        btn.classList.add('text-error');
+      } else {
+        icon.innerText = 'videocam';
+        btn.classList.remove('text-error');
+      }
+    }
+
+    // Raise Hand Toggle
+    let isHandRaised = false;
+    function toggleRaiseHand(btn) {
+      isHandRaised = !isHandRaised;
+      if (isHandRaised) {
+        btn.classList.add('bg-secondary', 'text-on-secondary');
+      } else {
+        btn.classList.remove('bg-secondary', 'text-on-secondary');
+      }
+    }
+
+    // Floating reaction animation
+    function sendFlyReaction(emojiChar) {
+      const container = document.getElementById('flyingReactionsContainer');
+      const el = document.createElement('div');
+      el.innerText = emojiChar;
+      el.className = "absolute text-3xl select-none transition-all duration-1000 ease-out";
+      el.style.left = (40 + Math.random() * 40) + '%';
+      el.style.bottom = '10%';
+      el.style.opacity = '1';
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.transform = `translateY(-${140 + Math.random() * 100}px) scale(1.4)`;
+        el.style.opacity = '0';
+      }, 50);
+
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    // Post chat message dynamically
+    function postChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInputText');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const container = document.getElementById('chatMessageContainer');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = "flex items-start gap-2.5";
+      msgDiv.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold text-xs flex items-center justify-center shrink-0">
+          Me
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-baseline gap-2">
+            <span class="font-label-sm text-label-sm font-semibold text-on-surface">You</span>
+            <span class="font-caption text-caption text-on-surface-variant">Just now</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-on-surface bg-surface-container p-2 rounded-lg mt-0.5">
+            ${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
+          </p>
+        </div>
+      `;
+      container.appendChild(msgDiv);
+      input.value = '';
+      container.scrollTop = container.scrollHeight;
+    }
+  </script>
+</div></main></div>
+</body></html>

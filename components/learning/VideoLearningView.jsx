@@ -47,6 +47,11 @@ import {
   VIDEO_RESOURCES,
 } from "@/data/videoLearning";
 import { PortalShell } from "@/components/dashboard/PortalShell";
+import {
+  fetchClassroomView,
+  toggleLessonCompletion as apiToggleCompletion,
+  updatePlaybackProgress as apiUpdateProgress,
+} from "@/lib/api";
 
 const PLAYBACK_SPEEDS = ["0.75x", "1x", "1.25x", "1.5x", "2x"];
 const RESOLUTIONS = ["1080p HD", "720p HD", "480p"];
@@ -79,6 +84,34 @@ export function VideoLearningView() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("course");
+    if (!slug) return;
+
+    fetchClassroomView(slug)
+      .then((data) => {
+        if (!data || !data.sections) return;
+        const completed = [];
+        data.sections.forEach((sec) => {
+          (sec.lessons || []).forEach((l) => {
+            if (l.is_completed) completed.push(l.id);
+          });
+        });
+        setCompletedLessons(completed);
+        setCompletedCount(data.completed_lessons || 0);
+        if (data.last_lesson_id) {
+          setActiveLessonId(data.last_lesson_id);
+        }
+      })
+      .catch((err) => {
+        if (err.message && err.message.toLowerCase().includes("not enrolled")) {
+          showToast("Enrollment required to access this classroom.");
+        }
+      });
+  }, []);
+
+  useEffect(() => {
     if (!isPlaying) return undefined;
     const timer = setInterval(() => {
       setCurrentSec((prev) =>
@@ -87,6 +120,13 @@ export function VideoLearningView() {
     }, 1000);
     return () => clearInterval(timer);
   }, [isPlaying]);
+
+  useEffect(() => {
+    if (!isPlaying || typeof activeLessonId !== "number") return;
+    if (currentSec > 0 && currentSec % 15 === 0) {
+      apiUpdateProgress({ lessonId: activeLessonId, watchedSeconds: currentSec }).catch(() => {});
+    }
+  }, [currentSec, isPlaying, activeLessonId]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -129,6 +169,9 @@ export function VideoLearningView() {
     if (!completedLessons.includes(activeLessonId)) {
       setCompletedLessons((prev) => [...prev, activeLessonId]);
       setCompletedCount((prev) => Math.min(VIDEO_LESSON_INFO.totalLessons, prev + 1));
+      if (typeof activeLessonId === "number") {
+        apiToggleCompletion(activeLessonId, true).catch(() => {});
+      }
     }
     showToast("Lesson marked complete! Progress updated.");
   };
@@ -462,20 +505,11 @@ export function VideoLearningView() {
                   <div className="w-9 h-5 bg-surface-container-high rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container" />
                 </div>
               </label>
-              <div className="h-5 w-px bg-surface-container" />
-              <button
-                type="button"
-                onClick={() => setActiveTab("discussion")}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:text-primary font-label-sm text-label-sm font-semibold transition-colors"
-              >
-                <HelpCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Ask a Question</span>
-              </button>
             </div>
           </div>
 
-          {/* Tabbed Classroom Workspace */}
-          <div className="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-6">
+          {/* Simple Classroom Details (Description & Resources Only) */}
+          <div className="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col gap-5">
             <div className="flex flex-wrap items-center gap-2 p-1 bg-surface-container-low rounded-xl w-fit">
               <button
                 type="button"
@@ -487,7 +521,7 @@ export function VideoLearningView() {
                 }
               >
                 <FileText className="w-4 h-4" aria-hidden="true" />
-                <span>Lesson Overview &amp; Notes</span>
+                <span>Description</span>
               </button>
 
               <button
@@ -500,278 +534,61 @@ export function VideoLearningView() {
                 }
               >
                 <FolderArchive className="w-4 h-4" aria-hidden="true" />
-                <span>Downloadable Resources</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-surface-container text-caption font-caption text-on-surface-variant font-bold">
-                  {VIDEO_RESOURCES.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("discussion")}
-                className={
-                  activeTab === "discussion"
-                    ? "px-4 py-2 rounded-lg font-label-md text-label-md font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-2"
-                    : "px-4 py-2 rounded-lg font-label-md text-label-md font-medium text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-2"
-                }
-              >
-                <MessageSquare className="w-4 h-4" aria-hidden="true" />
-                <span>Discussion &amp; Q&amp;A</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-secondary-fixed text-caption font-caption text-on-secondary-fixed font-bold">
-                  {27 + discussions.length}
-                </span>
+                <span>Resources</span>
               </button>
             </div>
 
-            {/* Tab 1: Overview & Notes */}
+            {/* Tab 1: Description */}
             {activeTab === "overview" && (
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-low">
-                  <div className="flex items-center gap-3">
-                    <Image
-                      src={VIDEO_LESSON_INFO.instructor.avatar}
-                      alt={VIDEO_LESSON_INFO.instructor.name}
-                      width={48}
-                      height={48}
-                      className="w-12 h-12 rounded-full object-cover shadow-sm ring-2 ring-primary-container/20"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-title-md text-title-md font-bold text-on-surface">
-                          {VIDEO_LESSON_INFO.instructor.name}
-                        </h3>
-                        <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
-                          {VIDEO_LESSON_INFO.instructor.badge}
+              <div className="flex flex-col gap-2">
+                <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">
+                  {VIDEO_LESSON_INFO.overviewHeading}
+                </h2>
+                <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                  {VIDEO_LESSON_INFO.overviewBody}
+                </p>
+              </div>
+            )}
+
+            {/* Tab 2: Resources */}
+            {activeTab === "resources" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {VIDEO_RESOURCES.map((res) => (
+                  <div
+                    key={res.id}
+                    className="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container flex flex-col justify-between gap-4 transition-all"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-lg ${res.bgClass} flex items-center justify-center shrink-0`}
+                      >
+                        {res.icon === "zip" ? (
+                          <FolderArchive className="w-5 h-5" aria-hidden="true" />
+                        ) : res.icon === "pdf" ? (
+                          <FileText className="w-5 h-5" aria-hidden="true" />
+                        ) : (
+                          <FileCode2 className="w-5 h-5" aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-title-md text-title-md font-semibold text-on-surface truncate">
+                          {res.name}
+                        </h4>
+                        <span className="font-caption text-caption text-on-surface-variant">
+                          {res.meta}
                         </span>
                       </div>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">
-                        {VIDEO_LESSON_INFO.instructor.subtitle}
-                      </p>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2 self-start sm:self-auto">
-                    <BadgeCheck className="w-5 h-5 text-tertiary" aria-hidden="true" />
-                    <span className="font-caption text-caption text-tertiary font-semibold uppercase tracking-wider">
-                      Verified MERN Curriculum
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">
-                    {VIDEO_LESSON_INFO.overviewHeading}
-                  </h2>
-                  <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                    {VIDEO_LESSON_INFO.overviewBody}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {VIDEO_LESSON_INFO.takeaways.map((card) => (
-                    <div
-                      key={card.title}
-                      className="p-4 rounded-xl bg-surface-container flex flex-col gap-2"
-                    >
-                      <div
-                        className={`flex items-center gap-2 ${card.tone} font-semibold font-title-md text-title-md`}
-                      >
-                        {card.icon === "shield" ? (
-                          <Shield className="w-5 h-5" aria-hidden="true" />
-                        ) : card.icon === "sync" ? (
-                          <RefreshCw className="w-5 h-5" aria-hidden="true" />
-                        ) : (
-                          <KeyRound className="w-5 h-5" aria-hidden="true" />
-                        )}
-                        <span>{card.title}</span>
-                      </div>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">
-                        {card.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
-                      <Terminal className="w-4 h-4 text-primary" aria-hidden="true" />
-                      Next.js Route Handler Implementation (/api/auth/refresh/route.js)
-                    </span>
                     <button
                       type="button"
-                      onClick={handleCopyCode}
-                      className="inline-flex items-center gap-1 text-caption font-caption text-primary hover:text-primary-container font-semibold transition-colors"
+                      onClick={() => showToast(`Preparing ${res.name} download.`)}
+                      className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm hover:shadow transition-all"
                     >
-                      {copiedCode ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />
-                          <span className="text-tertiary">Copied!</span>
-                        </>
-                      ) : (
-                        <span>Copy Code</span>
-                      )}
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                      <span>Download</span>
                     </button>
                   </div>
-                  <div className="rounded-xl overflow-hidden bg-inverse-surface text-inverse-on-surface font-mono text-caption p-4 shadow-inner">
-                    <pre className="overflow-x-auto leading-relaxed">
-                      <code>{VIDEO_LESSON_INFO.codeSnippet}</code>
-                    </pre>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 2: Downloadable Resources */}
-            {activeTab === "resources" && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-title-md text-title-md font-semibold text-on-surface">
-                    Included Class Lesson Assets
-                  </h3>
-                  <span className="font-caption text-caption text-on-surface-variant">
-                    All source files verified for Next.js 14+
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {VIDEO_RESOURCES.map((res) => (
-                    <div
-                      key={res.id}
-                      className="p-4 rounded-xl bg-surface-container-low hover:bg-surface-container flex flex-col justify-between gap-4 transition-all"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`w-10 h-10 rounded-lg ${res.bgClass} flex items-center justify-center shrink-0`}
-                        >
-                          {res.icon === "zip" ? (
-                            <FolderArchive className="w-5 h-5" aria-hidden="true" />
-                          ) : res.icon === "pdf" ? (
-                            <FileText className="w-5 h-5" aria-hidden="true" />
-                          ) : (
-                            <FileCode2 className="w-5 h-5" aria-hidden="true" />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="font-title-md text-title-md font-semibold text-on-surface truncate">
-                            {res.name}
-                          </h4>
-                          <span className="font-caption text-caption text-on-surface-variant">
-                            {res.meta}
-                          </span>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => showToast(`Preparing ${res.name} download (UI preview).`)}
-                        className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm hover:shadow transition-all"
-                      >
-                        <Download className="w-4 h-4" aria-hidden="true" />
-                        <span>{res.cta}</span>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Tab 3: Discussion & Q&A */}
-            {activeTab === "discussion" && (
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-title-md text-title-md font-semibold text-on-surface">
-                    Community Questions &amp; Support
-                  </h3>
-                  <span className="font-caption text-caption text-on-surface-variant">
-                    Average response time: &lt; 2 hrs
-                  </span>
-                </div>
-
-                <form
-                  onSubmit={handlePostQuestion}
-                  className="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3"
-                >
-                  <textarea
-                    value={newQuestion}
-                    onChange={(event) => setNewQuestion(event.target.value)}
-                    placeholder="Have a doubt about cookie domain settings, token expiration, or SSR hydration? Ask here..."
-                    className="w-full h-24 p-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/20 placeholder:text-on-surface-variant/70 resize-none"
-                  />
-                  <div className="flex items-center justify-between">
-                    <span className="font-caption text-caption text-on-surface-variant">
-                      Markdown formatting supported
-                    </span>
-                    <button
-                      type="submit"
-                      className="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-sm text-label-sm font-semibold transition-colors flex items-center gap-1.5"
-                    >
-                      <Send className="w-4 h-4" aria-hidden="true" />
-                      <span>Post Question</span>
-                    </button>
-                  </div>
-                </form>
-
-                <div className="flex flex-col gap-4">
-                  {discussions.map((item) => {
-                    const isUpvoted = upvotedIds.includes(item.id);
-                    return (
-                      <div
-                        key={item.id}
-                        className="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3"
-                      >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex items-center gap-3">
-                            <Image
-                              src={item.avatar}
-                              alt={item.author}
-                              width={36}
-                              height={36}
-                              className="w-9 h-9 rounded-full object-cover"
-                            />
-                            <div>
-                              <span className="font-title-md text-title-md font-semibold text-on-surface">
-                                {item.author}
-                              </span>
-                              <span className="font-caption text-caption text-on-surface-variant ml-2">
-                                {item.timeAgo}
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleUpvote(item.id)}
-                            className={`flex items-center gap-1 font-caption text-caption font-semibold transition-colors ${
-                              isUpvoted
-                                ? "text-primary"
-                                : "text-on-surface-variant hover:text-primary"
-                            }`}
-                          >
-                            <ThumbsUp className="w-4 h-4" aria-hidden="true" />
-                            <span>{item.upvotes + (isUpvoted ? 1 : 0)}</span>
-                          </button>
-                        </div>
-
-                        <p className="font-body-sm text-body-sm text-on-surface font-medium">
-                          {item.question}
-                        </p>
-
-                        {item.reply && (
-                          <div className="p-3.5 rounded-lg bg-surface-container-lowest flex flex-col gap-2 shadow-sm ml-4">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-bold">
-                                {item.reply.badge}
-                              </span>
-                              <span className="font-label-sm text-label-sm font-bold text-on-surface">
-                                {item.reply.author}
-                              </span>
-                            </div>
-                            <p className="font-body-sm text-body-sm text-on-surface-variant">
-                              {item.reply.text}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                ))}
               </div>
             )}
           </div>

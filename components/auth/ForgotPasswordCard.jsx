@@ -12,6 +12,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { forgotPassword } from "@/lib/api";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STUDENT_ID_PATTERN = /^SS-\d{4,8}$/i;
@@ -34,6 +36,7 @@ function validateIdentifier(value) {
 }
 
 export function ForgotPasswordCard() {
+  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,13 +55,23 @@ export function ForgotPasswordCard() {
     setError("");
     setIsSubmitting(true);
 
-    // Client-side loading visual feedback only; no backend OTP dispatch or redirect.
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    setIsSubmitting(false);
-    setStatusNotice(
-      "OTP recovery backend is not connected yet. Your identifier passed client-side validation and is ready for future API integration."
-    );
+    try {
+      const email = identifier.trim().toLowerCase();
+      await forgotPassword(email);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("ss_reset_email", email);
+      }
+      setIsSubmitting(false);
+      setStatusNotice(
+        "If an account exists with this email, a 6-digit recovery OTP has been sent. Redirecting to reset password..."
+      );
+      setTimeout(() => {
+        router.push(`/reset-password?email=${encodeURIComponent(email)}`);
+      }, 1500);
+    } catch (err) {
+      setIsSubmitting(false);
+      setError(err.message || "Unable to request password recovery. Please try again.");
+    }
   };
 
   return (

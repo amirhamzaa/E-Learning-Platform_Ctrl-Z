@@ -13,8 +13,10 @@ import {
   Terminal,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SECONDARY_COURSES } from "@/data/studentDashboard";
+import { fetchStudentEnrollments } from "@/lib/api";
 
 const INITIAL_COUNTDOWN_SECONDS = 2 * 3600 + 37 * 60 + 42; // 02:37:42
 
@@ -33,6 +35,21 @@ function splitCountdown(totalSeconds) {
 export function StudentLearningAndLive() {
   const [secondsLeft, setSecondsLeft] = useState(INITIAL_COUNTDOWN_SECONDS);
   const [actionHint, setActionHint] = useState(null);
+  const [liveEnrollment, setLiveEnrollment] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchStudentEnrollments({ page: 1, page_size: 5 })
+      .then((res) => {
+        if (active && res && res.items && res.items.length > 0) {
+          setLiveEnrollment(res.items[0]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -105,32 +122,35 @@ export function StudentLearningAndLive() {
                   </span>
                 </div>
                 <h3 className="font-title-md text-title-md text-on-surface font-bold mt-1.5">
-                  Module 4: Redux Toolkit &amp; RTK Query
+                  {liveEnrollment?.course_title || "Module 4: Redux Toolkit & RTK Query"}
                 </h3>
                 <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">
-                  Deep dive into global store slices, asynchronous
-                  createAsyncThunk lifecycles, and cache invalidation workflows.
+                  {liveEnrollment?.last_lesson_title
+                    ? `Current lesson: ${liveEnrollment.last_lesson_title}`
+                    : "Deep dive into global store slices, asynchronous createAsyncThunk lifecycles, and cache invalidation workflows."}
                 </p>
               </div>
 
               <div className="mt-space-sm pt-space-xs">
                 <div className="flex items-center justify-between text-caption font-caption mb-1 text-on-surface-variant">
-                  <span>Progress: Lesson 28 of 42</span>
+                  <span>
+                    {liveEnrollment ? "Course Progress" : "Progress: Lesson 28 of 42"}
+                  </span>
                   <span className="font-semibold text-primary">
-                    68% Finished
+                    {Math.round(liveEnrollment?.progress_percent ?? 68)}% Finished
                   </span>
                 </div>
                 <div
                   role="progressbar"
-                  aria-valuenow={68}
+                  aria-valuenow={Math.round(liveEnrollment?.progress_percent ?? 68)}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-label="MERN Batch 22 module progress"
+                  aria-label="Module progress"
                   className="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"
                 >
                   <div
                     className="bg-primary-container h-full rounded-full"
-                    style={{ width: "68%" }}
+                    style={{ width: `${Math.round(liveEnrollment?.progress_percent ?? 68)}%` }}
                   />
                 </div>
               </div>
@@ -146,18 +166,27 @@ export function StudentLearningAndLive() {
               />
               <span>Includes 2 Code Repos &amp; Lecture Slides PDF</span>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                setActionHint(
-                  "Video Learning Player page will be connected in an upcoming stage."
-                )
-              }
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary transition-colors shrink-0"
-            >
-              <PlayCircle className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>Resume Lesson 28 (Video 42 min)</span>
-            </button>
+            {liveEnrollment ? (
+              <Link
+                href={`/video-learning?course=${liveEnrollment.course_slug}`}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary transition-colors shrink-0"
+              >
+                <PlayCircle className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span>
+                  {liveEnrollment.last_lesson_title
+                    ? `Resume: ${liveEnrollment.last_lesson_title}`
+                    : "Continue Learning"}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/video-learning"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary transition-colors shrink-0"
+              >
+                <PlayCircle className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span>Resume Lesson 28 (Video 42 min)</span>
+              </Link>
+            )}
           </div>
         </div>
 
@@ -316,13 +345,8 @@ export function StudentLearningAndLive() {
           </div>
 
           {/* High-Impact Join Button */}
-          <button
-            type="button"
-            onClick={() =>
-              setActionHint(
-                "Live Class Room page will be connected in an upcoming stage."
-              )
-            }
+          <Link
+            href="/live-class"
             className="w-full relative overflow-hidden group flex items-center justify-center gap-space-sm px-space-md py-3 rounded-lg bg-tertiary text-on-tertiary font-label-md text-label-md font-bold shadow-md hover:bg-tertiary-container transition-all"
           >
             <span className="relative flex h-3 w-3 shrink-0">
@@ -334,7 +358,7 @@ export function StudentLearningAndLive() {
               className="w-[18px] h-[18px] group-hover:translate-x-1 transition-transform shrink-0"
               aria-hidden="true"
             />
-          </button>
+          </Link>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-caption font-caption text-on-surface-variant px-1">
             <span className="flex items-center gap-1">

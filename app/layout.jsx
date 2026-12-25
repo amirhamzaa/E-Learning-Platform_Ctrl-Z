@@ -1,4 +1,5 @@
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { AiChatbot } from "@/components/common/AiChatbot";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
         className="bg-surface font-body-md text-on-surface antialiased"
       >
         {children}
+        <AiChatbot />
       </body>
     </html>
   );

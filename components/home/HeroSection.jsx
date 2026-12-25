@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   Award,
@@ -37,9 +38,10 @@ export function HeroSection() {
 
   const handleSearchSubmit = (event) => {
     event.preventDefault();
-    const target = document.getElementById("featured-courses");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
+    if (searchQuery.trim()) {
+      window.location.href = `/courses?search=${encodeURIComponent(searchQuery.trim())}`;
+    } else {
+      window.location.href = "/courses";
     }
   };
 
@@ -125,14 +127,13 @@ export function HeroSection() {
 
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-space-md mt-space-sm">
-              <a
-                href="#featured-courses"
-                data-path="/courses"
+              <Link
+                href="/courses"
                 className="px-space-xl py-3.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-title-md text-title-md transition-all shadow-md inline-flex items-center gap-space-sm"
               >
                 <span>Explore 120+ Courses</span>
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </a>
+              </Link>
               <button
                 type="button"
                 onClick={() => setDemoModalOpen(true)}

@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, Search, X } from "lucide-react";
+import { Bell, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SITE_ASSETS } from "@/data/homepage";
+import { getCurrentUser, fetchUnreadNotificationCount, logoutUser } from "@/lib/api";
 
 const PUBLIC_NAV_ITEMS = [
   { label: "Home", href: "/", key: "home" },
@@ -12,13 +13,41 @@ const PUBLIC_NAV_ITEMS = [
   { label: "Upcoming Batches", href: "/courses#batches", key: "upcoming-courses" },
   { label: "Instructors", href: "/instructor/dashboard", key: "instructors" },
   { label: "About", href: "/#career-transformation", key: "about-us" },
-  { label: "Blog", href: "/blog/details", key: "blog" },
-  { label: "Contact", href: "#footer-contact", key: "contact" },
+  { label: "Blog", href: "/blog", key: "blog" },
+  { label: "Contact", href: "/#footer-contact", key: "contact" },
 ];
 
 export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchValue, setSearchValue] = useState(initialSearch);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const syncUser = () => {
+      const u = getCurrentUser();
+      if (u) {
+        const localAvatar = u.email ? localStorage.getItem(`ss_avatar_${u.email}`) : null;
+        setCurrentUser(localAvatar ? { ...u, avatar_path: localAvatar } : u);
+        fetchUnreadNotificationCount()
+          .then((res) => {
+            if (res && typeof res.unread_count === "number") {
+              setUnreadCount(res.unread_count);
+            }
+          })
+          .catch(() => { });
+      } else {
+        setCurrentUser(null);
+      }
+    };
+    syncUser();
+    window.addEventListener("ss-profile-updated", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("ss-profile-updated", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -37,6 +66,30 @@ export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit
       onSearchSubmit(searchValue);
     }
   };
+
+  const handleLogout = async () => {
+    await logoutUser();
+    setCurrentUser(null);
+    if (typeof window !== "undefined") {
+      window.location.href = "/";
+    }
+  };
+
+  const dashboardUrl = currentUser
+    ? currentUser.role === "admin"
+      ? "/admin/dashboard"
+      : currentUser.role === "instructor"
+        ? "/instructor/dashboard"
+        : "/student/dashboard"
+    : "/login";
+
+  const dashboardLabel = currentUser
+    ? currentUser.role === "admin"
+      ? "Admin Panel"
+      : currentUser.role === "instructor"
+        ? "Instructor Hub"
+        : "Dashboard"
+    : "Login";
 
   return (
     <header className="fixed top-0 left-0 right-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,66,38,0.05)]">
@@ -109,32 +162,63 @@ export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit
             />
           </form>
 
-          <div className="flex items-center gap-space-sm">
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
-            >
-              Register
-            </Link>
-            <Link
-              href="/student/dashboard"
-              aria-label="Student Dashboard"
-              className="hidden sm:block shrink-0"
-            >
-              <Image
-                src={SITE_ASSETS.headerAvatar}
-                alt="Profile"
-                width={32}
-                height={32}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-high ml-space-xs"
-              />
-            </Link>
+          <div className="flex items-center gap-space-xs sm:gap-space-sm">
+            {currentUser ? (
+              <>
+                <Link
+                  href={dashboardUrl}
+                  className="px-3 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm font-semibold"
+                >
+                  {dashboardLabel}
+                </Link>
+                <Link
+                  href={`${dashboardUrl}#announcements`}
+                  aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : "Notifications"}
+                  className="relative p-2 text-on-surface-variant hover:text-on-surface transition-colors"
+                >
+                  <Bell className="w-5 h-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-error text-on-error text-[10px] font-bold flex items-center justify-center">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  href="/profile-settings"
+                  aria-label="Profile Settings"
+                  className="hidden sm:block shrink-0"
+                  title={currentUser.full_name || currentUser.email}
+                >
+                  <img
+                    src={currentUser.avatar_path || SITE_ASSETS.headerAvatar}
+                    alt={currentUser.full_name || "Profile"}
+                    className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/40 ml-space-xs"
+                  />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="hidden md:inline-flex px-2.5 py-1 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/20 font-caption text-caption font-semibold transition-colors"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
+                >
+                  Register
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -204,20 +288,44 @@ export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit
             </nav>
 
             <div className="flex sm:hidden items-center gap-space-sm pt-space-sm border-t border-outline-variant/40">
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
-              >
-                Register
-              </Link>
+              {currentUser ? (
+                <>
+                  <Link
+                    href={dashboardUrl}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm font-semibold"
+                  >
+                    {dashboardLabel}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-surface-container text-error font-label-md text-label-md hover:bg-error-container/20 transition-colors font-semibold"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

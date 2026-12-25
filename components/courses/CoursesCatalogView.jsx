@@ -17,7 +17,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CATALOG_CATEGORIES,
   CATALOG_COURSES,
@@ -28,10 +28,13 @@ import {
   CATALOG_RATINGS,
   CATALOG_SORT_OPTIONS,
 } from "@/data/coursesCatalog";
+import { fetchCourseCategories, fetchCourses } from "@/lib/api";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 
 export function CoursesCatalogView() {
+  const [coursesList, setCoursesList] = useState(CATALOG_COURSES);
+  const [categoriesList, setCategoriesList] = useState(CATALOG_CATEGORIES);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [sortBy, setSortBy] = useState("popular");
@@ -43,6 +46,84 @@ export function CoursesCatalogView() {
   const [selectedInstructors, setSelectedInstructors] = useState([]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function loadLiveData() {
+      try {
+        const [coursesRes, catsRes] = await Promise.allSettled([
+          fetchCourses(),
+          fetchCourseCategories(),
+        ]);
+
+        if (
+          coursesRes.status === "fulfilled" &&
+          coursesRes.value?.items?.length > 0 &&
+          isMounted
+        ) {
+          const mapped = coursesRes.value.items.map((c) => ({
+            id: c.slug || String(c.id),
+            title: c.title,
+            description: c.short_description || "",
+            category: c.category_name || "Web Development",
+            level: c.level
+              ? c.level.charAt(0).toUpperCase() + c.level.slice(1).replace("_", " ")
+              : "Beginner",
+            mode: "Live Batch",
+            modeBadge: "Live Batch",
+            duration: c.duration_label || "6 Months",
+            rating: 5.0,
+            reviewsCount: "New",
+            popularity: 99,
+            batchOrder: 1,
+            price: c.price_bdt,
+            priceFormatted: `৳ ${Number(c.price_bdt).toLocaleString()}`,
+            originalPriceFormatted: c.discount_price_bdt
+              ? `৳ ${Number(c.discount_price_bdt).toLocaleString()}`
+              : null,
+            isFree: c.price_bdt === 0,
+            thumbnail: c.thumbnail_path || "/images/catalog-1.jpg",
+            instructor: {
+              name: (c.instructor_names && c.instructor_names[0]) || "Lead Instructor",
+              role: "Lead Full-Stack Instructor",
+              avatar: "/images/catalog-2.jpg",
+            },
+            href: `/course-details?slug=${c.slug}`,
+          }));
+
+          setCoursesList((prev) => {
+            const liveSlugs = new Set(mapped.map((m) => m.id));
+            const remaining = prev.filter((p) => !liveSlugs.has(p.id));
+            return [...mapped, ...remaining];
+          });
+        }
+
+        if (
+          catsRes.status === "fulfilled" &&
+          Array.isArray(catsRes.value) &&
+          catsRes.value.length > 0 &&
+          isMounted
+        ) {
+          const liveCats = catsRes.value.map((cat) => ({
+            id: cat.name,
+            label: cat.name,
+            count: cat.courses_count || 0,
+          }));
+          const totalCount = liveCats.reduce((acc, curr) => acc + curr.count, 0);
+          setCategoriesList([
+            { id: "all", label: "All Categories", count: totalCount || 42 },
+            ...liveCats,
+          ]);
+        }
+      } catch {
+        // Fallback gracefully to default catalog
+      }
+    }
+    loadLiveData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const toggleItem = (list, setter, value) => {
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
@@ -64,17 +145,17 @@ export function CoursesCatalogView() {
   const autocompleteMatches = useMemo(() => {
     const trimmed = searchQuery.trim().toLowerCase();
     if (!trimmed) return [];
-    return CATALOG_COURSES.filter(
+    return coursesList.filter(
       (course) =>
         course.title.toLowerCase().includes(trimmed) ||
         course.category.toLowerCase().includes(trimmed) ||
         course.instructor.name.toLowerCase().includes(trimmed)
     ).slice(0, 4);
-  }, [searchQuery]);
+  }, [searchQuery, coursesList]);
 
   const filteredCourses = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const list = CATALOG_COURSES.filter((course) => {
+    const list = coursesList.filter((course) => {
       if (query) {
         const haystack =
           `${course.title} ${course.description} ${course.category} ${course.instructor.name}`.toLowerCase();
@@ -212,30 +293,12 @@ export function CoursesCatalogView() {
           {/* Editorial Hero Header */}
           <section className="rounded-2xl bg-surface-container-low p-space-lg sm:p-space-xl mb-space-xl flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold mb-space-sm">
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                Academic Curriculum 2025
-              </span>
               <h1 className="font-display-hero-mobile sm:font-display-hero text-display-hero-mobile sm:text-headline-lg text-on-surface tracking-tight mb-space-sm">
-                Explore Career-Focused Courses
+                Courses
               </h1>
               <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                Structured live cohorts and self-paced engineering tracks mentored by senior
-                practitioners across Bangladesh and global remote tech teams.
+                Browse available courses, view details, and enroll to start learning.
               </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-space-md shrink-0">
-              <div className="px-space-md py-space-sm rounded-xl bg-surface-container-lowest shadow-sm">
-                <p className="font-headline-sm text-headline-sm text-primary font-bold">42</p>
-                <p className="font-caption text-caption text-on-surface-variant">Active Tracks</p>
-              </div>
-              <div className="px-space-md py-space-sm rounded-xl bg-surface-container-lowest shadow-sm">
-                <p className="font-headline-sm text-headline-sm text-tertiary font-bold">100%</p>
-                <p className="font-caption text-caption text-on-surface-variant">
-                  Live Mentor Guidance
-                </p>
-              </div>
             </div>
           </section>
 
@@ -365,7 +428,7 @@ export function CoursesCatalogView() {
                   <h3 className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
                     Category
                   </h3>
-                  {CATALOG_CATEGORIES.map((cat) => {
+                  {categoriesList.map((cat) => {
                     const isAll = cat.id === "all";
                     const checked = isAll
                       ? selectedCategories.length === 0
@@ -425,7 +488,7 @@ export function CoursesCatalogView() {
                 {/* Proficiency Level Pills */}
                 <div className="flex flex-col gap-2.5 pt-space-sm border-t border-surface-container">
                   <h3 className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                    Proficiency Level
+                    Level
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {CATALOG_LEVELS.map((level) => {
@@ -447,92 +510,6 @@ export function CoursesCatalogView() {
                     })}
                   </div>
                 </div>
-
-                {/* Delivery Mode */}
-                <div className="flex flex-col gap-2.5 pt-space-sm border-t border-surface-container">
-                  <h3 className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                    Batch Delivery Mode
-                  </h3>
-                  {CATALOG_MODES.map((mode) => (
-                    <label key={mode.id} className="flex items-center gap-2.5 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={selectedModes.includes(mode.id)}
-                        onChange={() => toggleItem(selectedModes, setSelectedModes, mode.id)}
-                        className="w-4 h-4 rounded accent-primary-container cursor-pointer"
-                      />
-                      <span className="font-body-sm text-body-sm text-on-surface">
-                        {mode.label}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-
-                {/* Minimum Rating */}
-                <div className="flex flex-col gap-2.5 pt-space-sm border-t border-surface-container">
-                  <h3 className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                    Minimum Rating
-                  </h3>
-                  {CATALOG_RATINGS.map((item) => (
-                    <label key={item.label} className="flex items-center gap-2.5 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="catalog-rating"
-                        checked={minRating === item.value}
-                        onChange={() => setMinRating(item.value)}
-                        className="w-4 h-4 accent-primary-container cursor-pointer"
-                      />
-                      <span className="flex items-center gap-1 font-body-sm text-body-sm text-on-surface">
-                        {item.value > 0 && (
-                          <Star
-                            className="w-3.5 h-3.5 text-secondary fill-secondary"
-                            aria-hidden="true"
-                          />
-                        )}
-                        {item.label}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-
-                {/* Lead Instructors */}
-                <div className="flex flex-col gap-2.5 pt-space-sm border-t border-surface-container">
-                  <h3 className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
-                    Lead Instructors
-                  </h3>
-                  {CATALOG_INSTRUCTORS.map((name) => (
-                    <label key={name} className="flex items-center gap-2.5 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={selectedInstructors.includes(name)}
-                        onChange={() => toggleItem(selectedInstructors, setSelectedInstructors, name)}
-                        className="w-4 h-4 rounded accent-primary-container cursor-pointer"
-                      />
-                      <span className="font-body-sm text-body-sm text-on-surface">{name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* Career Guidance Card */}
-              <div className="rounded-2xl bg-surface-container-low p-space-lg flex flex-col gap-space-sm">
-                <div className="w-10 h-10 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
-                  <HelpCircle className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <h3 className="font-title-md text-title-md text-on-surface font-bold">
-                  Need Career Guidance?
-                </h3>
-                <p className="font-body-sm text-body-sm text-on-surface-variant">
-                  Not sure whether to start with Web Engineering, UI/UX, or Data Science? Book a
-                  free 15-minute academic counseling call.
-                </p>
-                <Link
-                  href="/course-details"
-                  className="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary font-semibold hover:underline mt-1"
-                >
-                  <span>Speak with an Advisor</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
               </div>
             </aside>
 
@@ -543,7 +520,7 @@ export function CoursesCatalogView() {
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
                   Showing{" "}
                   <span className="font-semibold text-on-surface">{filteredCourses.length}</span> of{" "}
-                  <span className="font-semibold text-on-surface">{CATALOG_COURSES.length}</span>{" "}
+                  <span className="font-semibold text-on-surface">{coursesList.length}</span>{" "}
                   featured catalog programs
                 </p>
 

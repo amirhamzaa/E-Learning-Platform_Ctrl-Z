@@ -17,6 +17,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { fetchBlogBySlug, clapBlogPost } from "@/lib/api";
 import {
   BLOG_ARTICLE,
   BLOG_CODE_SNIPPET,
@@ -63,10 +64,27 @@ export function BlogDetailsView() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    fetchBlogBySlug(BLOG_ARTICLE?.slug || "local-llms-ollama-langchain")
+      .then((res) => {
+        if (res && typeof res.claps_count === "number") {
+          setClaps(res.claps_count);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleClap = () => {
     setClaps((prev) => prev + 1);
     setClapPulse(true);
     setTimeout(() => setClapPulse(false), 160);
+    clapBlogPost(BLOG_ARTICLE?.slug || "local-llms-ollama-langchain")
+      .then((res) => {
+        if (res && typeof res.claps_count === "number") {
+          setClaps(res.claps_count);
+        }
+      })
+      .catch(() => {});
   };
 
   const handleCopyLink = () => {
