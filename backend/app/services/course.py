@@ -1470,6 +1470,7 @@ def get_public_course_detail(db: Session, slug: str) -> dict[str, Any]:
         lessons_data = []
         for l in lessons:
             total_lessons += 1
+            allow_preview = bool(l.is_preview) or total_lessons == 1
             lessons_data.append({
                 "id": l.id,
                 "title": l.title,
@@ -1477,9 +1478,9 @@ def get_public_course_detail(db: Session, slug: str) -> dict[str, Any]:
                 "description": l.description,
                 "learning_objectives": l.learning_objectives,
                 "lesson_type": l.lesson_type,
-                "video_url": l.video_url if l.is_preview else None,  # Redacted if not public preview
+                "video_url": l.video_url if allow_preview else None,  # Only 1st lesson (or marked preview) exposed
                 "video_duration_seconds": l.video_duration_seconds,
-                "is_preview": l.is_preview,
+                "is_preview": allow_preview,
                 "sort_order": l.sort_order,
             })
 

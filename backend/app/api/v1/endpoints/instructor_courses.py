@@ -1,14 +1,17 @@
 """Instructor course workspace, curriculum builder, and content submission endpoints."""
 
+import os
 import re
 import secrets
+from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_client_ip, get_client_user_agent, get_db, require_instructor
+from app.core.config import settings
 from app.models.course import (
     ApprovalStatus,
     Category,
@@ -23,6 +26,8 @@ from app.models.user import User
 from app.schemas.auth import MessageResponse
 from app.schemas.common import PaginatedMeta, PaginatedResponse
 from app.schemas.course import (
+    CategoryCreate,
+    CategoryResponse,
     ContentRevisionResponse,
     ContentSubmitRequest,
     CourseDetailResponse,
@@ -40,8 +45,10 @@ from app.services.course import (
     build_course_detail_response,
     build_course_response,
     build_revision_response,
+    create_category,
     create_lesson,
     create_section,
+    delete_category,
     delete_lesson,
     delete_section,
     get_course_by_id,
@@ -60,8 +67,55 @@ router = APIRouter(prefix="/instructor", tags=["Instructor Courses & Curriculum"
 
 
 # ============================================================================
+# Categories (Instructor)
+# ============================================================================
+
+
+@router.post(
+    "/categories",
+    response_model=CategoryResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a new course category (Instructor)",
+)
+def create_instructor_category(
+    data: CategoryCreate,
+    current_instructor: User = Depends(require_instructor),
+    db: Session = Depends(get_db),
+) -> CategoryResponse:
+    """Allow instructors to add a new course category."""
+    cat = create_category(db, data=data, admin_id=current_instructor.id)
+    return CategoryResponse.model_validate(cat)
+
+
+@router.delete(
+    "/categories/{category_id}",
+    response_model=MessageResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Delete an unused course category (Instructor)",
+)
+def delete_instructor_category(
+    category_id: int,
+    current_instructor: User = Depends(require_instructor),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    """Allow instructors to delete a category if no active courses reference it."""
+    delete_category(db, category_id=category_id, admin_id=current_instructor.id)
+    return MessageResponse(success=True, message=f"Category {category_id} deleted.")
+
+
+# ============================================================================
 # Course Workspace
 # ============================================================================
+
+
+class ModuleLessonInput(BaseModel):
+    title: str = Field(..., min_length=1, max_length=255)
+    video_url: str | None = Field(default=None, max_length=500)
+
+
+class CourseModuleInput(BaseModel):
+    title: str = Field(..., min_length=1, max_length=255)
+    lessons: list[ModuleLessonInput] = Field(default_factory=list)
 
 
 class InstructorCourseCreateRequest(BaseModel):
@@ -69,8 +123,38 @@ class InstructorCourseCreateRequest(BaseModel):
     short_description: str | None = Field(default=None, max_length=1000)
     price_bdt: float = Field(default=0.0, ge=0)
     video_url: str | None = Field(default=None, max_length=500)
+    thumbnail_path: str | None = Field(default=None, max_length=500)
     category_id: int | None = Field(default=None)
     duration_label: str | None = Field(default=None, max_length=100)
+    modules: list[CourseModuleInput] = Field(default_factory=list)
+
+
+@router.post(
+    "/upload-thumbnail",
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload a course thumbnail image (Instructor / Admin)",
+)
+async def upload_course_thumbnail(
+    file: UploadFile = File(...),
+    current_instructor: User = Depends(require_instructor),
+) -> dict[str, Any]:
+    ext = os.path.splitext(file.filename or "")[1].lower() or ".jpg"
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only JPG, JPEG, PNG, and WEBP images are allowed.",
+        )
+    content = await file.read()
+    if not content or len(content) > 8 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Image size must be under 8 MB.",
+        )
+    upload_dir = Path(settings.UPLOAD_DIR or "uploads") / "courses"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"course-{secrets.token_hex(6)}{ext}"
+    (upload_dir / filename).write_bytes(content)
+    return {"success": True, "url": f"/uploads/courses/{filename}"}
 
 
 def _slugify(text: str) -> str:
@@ -82,14 +166,14 @@ def _slugify(text: str) -> str:
     "/courses",
     response_model=CourseResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Create a new course (submitted as pending for Admin approval)",
+    summary="Create a new course with thumbnail, modules & lessons (pending Admin approval)",
 )
 def create_instructor_course(
     data: InstructorCourseCreateRequest,
     current_instructor: User = Depends(require_instructor),
     db: Session = Depends(get_db),
 ) -> CourseResponse:
-    """Create a course with optional YouTube/Google Drive video link.
+    """Create a course with thumbnail image, modules, and YouTube/Google Drive video lessons.
 
     Starts as pending_review / unpublished until an Admin approves it.
     """
@@ -101,7 +185,7 @@ def create_instructor_course(
     if not category:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No active course category found. Please ask an Admin to create one.",
+            detail="No active course category found. Please create one first.",
         )
 
     course = Course(
@@ -111,6 +195,7 @@ def create_instructor_course(
         slug=_slugify(data.title),
         short_description=(data.short_description or "").strip() or None,
         description=(data.short_description or "").strip() or None,
+        thumbnail_path=(data.thumbnail_path or "").strip() or None,
         price_bdt=data.price_bdt,
         duration_label=(data.duration_label or "").strip() or "Self-paced",
         approval_status=ApprovalStatus.PENDING_REVIEW,
@@ -127,10 +212,44 @@ def create_instructor_course(
     )
     db.add(assignment)
 
-    if data.video_url and data.video_url.strip():
+    if data.modules:
+        for mod_idx, mod in enumerate(data.modules, start=1):
+            mod_title = mod.title.strip()
+            if not mod_title:
+                continue
+            section = CourseSection(
+                course_id=course.id,
+                title=mod_title,
+                description=f"Module {mod_idx}",
+                sort_order=mod_idx,
+                approval_status=ApprovalStatus.PENDING_REVIEW,
+                publish_status=PublishStatus.UNPUBLISHED,
+                created_by=current_instructor.id,
+            )
+            db.add(section)
+            db.flush()
+
+            for les_idx, les in enumerate(mod.lessons, start=1):
+                les_title = les.title.strip()
+                if not les_title:
+                    continue
+                lesson = CourseLesson(
+                    course_id=course.id,
+                    section_id=section.id,
+                    title=les_title,
+                    lesson_type=LessonType.VIDEO,
+                    video_url=(les.video_url or "").strip() or None,
+                    sort_order=les_idx,
+                    is_preview=(mod_idx == 1 and les_idx == 1),
+                    approval_status=ApprovalStatus.PENDING_REVIEW,
+                    publish_status=PublishStatus.UNPUBLISHED,
+                    created_by=current_instructor.id,
+                )
+                db.add(lesson)
+    elif data.video_url and data.video_url.strip():
         section = CourseSection(
             course_id=course.id,
-            title="Course Content",
+            title="Module 1",
             description="Main video lessons",
             sort_order=1,
             approval_status=ApprovalStatus.PENDING_REVIEW,

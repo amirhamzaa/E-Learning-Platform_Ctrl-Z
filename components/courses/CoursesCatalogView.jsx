@@ -31,10 +31,9 @@ import {
 import { fetchCourseCategories, fetchCourses } from "@/lib/api";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
-import { fetchCourses } from "@/lib/courses";
 
 export function CoursesCatalogView() {
-  const [coursesList, setCoursesList] = useState(CATALOG_COURSES);
+  const [coursesList, setCoursesList] = useState([]);
   const [categoriesList, setCategoriesList] = useState(CATALOG_CATEGORIES);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -47,11 +46,6 @@ export function CoursesCatalogView() {
   const [selectedInstructors, setSelectedInstructors] = useState([]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [liveCourses, setLiveCourses] = useState([]);
-
-  useEffect(() => {
-    fetchCourses().then((list) => setLiveCourses(list));
-  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -62,12 +56,11 @@ export function CoursesCatalogView() {
           fetchCourseCategories(),
         ]);
 
-        if (
-          coursesRes.status === "fulfilled" &&
-          coursesRes.value?.items?.length > 0 &&
-          isMounted
-        ) {
-          const mapped = coursesRes.value.items.map((c) => ({
+        if (coursesRes.status === "fulfilled" && isMounted) {
+          const items = Array.isArray(coursesRes.value?.items)
+            ? coursesRes.value.items
+            : [];
+          const mapped = items.map((c) => ({
             id: c.slug || String(c.id),
             title: c.title,
             description: c.short_description || "",
@@ -79,29 +72,28 @@ export function CoursesCatalogView() {
             modeBadge: "Live Batch",
             duration: c.duration_label || "6 Months",
             rating: 5.0,
-            reviewsCount: "New",
+            reviewsCount: "Live",
             popularity: 99,
             batchOrder: 1,
-            price: c.price_bdt,
-            priceFormatted: `৳ ${Number(c.price_bdt).toLocaleString()}`,
+            price: Number(c.price_bdt || 0),
+            priceFormatted:
+              Number(c.price_bdt) === 0
+                ? "Free"
+                : `৳ ${Number(c.price_bdt).toLocaleString()}`,
             originalPriceFormatted: c.discount_price_bdt
               ? `৳ ${Number(c.discount_price_bdt).toLocaleString()}`
               : null,
-            isFree: c.price_bdt === 0,
+            isFree: Number(c.price_bdt) === 0,
             thumbnail: c.thumbnail_path || "/images/catalog-1.jpg",
             instructor: {
               name: (c.instructor_names && c.instructor_names[0]) || "Lead Instructor",
-              role: "Lead Full-Stack Instructor",
+              role: "Instructor",
               avatar: "/images/catalog-2.jpg",
             },
             href: `/course-details?slug=${c.slug}`,
           }));
 
-          setCoursesList((prev) => {
-            const liveSlugs = new Set(mapped.map((m) => m.id));
-            const remaining = prev.filter((p) => !liveSlugs.has(p.id));
-            return [...mapped, ...remaining];
-          });
+          setCoursesList(mapped);
         }
 
         if (
@@ -521,59 +513,6 @@ export function CoursesCatalogView() {
 
             {/* Right Course Grid Column */}
             <div className="lg:col-span-9 flex flex-col gap-space-lg min-w-0">
-              {/* Live Admin-Published & Demo Video Courses */}
-              {liveCourses.length > 0 && (
-                <div className="rounded-2xl bg-surface-container-low p-space-md sm:p-space-lg flex flex-col gap-space-md">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <h2 className="font-title-lg text-title-lg text-on-surface font-bold">
-                        Video Lecture Courses ({liveCourses.length})
-                      </h2>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">
-                        Watch demo lessons and courses published from the Admin Panel.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                    {liveCourses.map((course) => (
-                      <div
-                        key={course.id}
-                        className="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between gap-3"
-                      >
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                            <span className="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
-                              {course.category}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-semibold">
-                              {course.lessons?.length || 0} Lessons
-                            </span>
-                          </div>
-                          <h3 className="font-title-md text-title-md text-on-surface font-bold">
-                            {course.title}
-                          </h3>
-                          <p className="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
-                            {course.description || "Interactive video lessons ready to stream."}
-                          </p>
-                        </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-surface-container-high">
-                          <span className="font-label-sm text-label-sm font-semibold text-on-surface">
-                            {course.is_free ? "Free" : `৳${course.price}`}
-                          </span>
-                          <Link
-                            href={`/video-learning?courseId=${course.id}`}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors"
-                          >
-                            <span>Watch Videos</span>
-                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                          </Link>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {/* Active Filter Pills & Result Count */}
               <div className="flex flex-wrap items-center justify-between gap-space-sm">
                 <p className="font-body-sm text-body-sm text-on-surface-variant">

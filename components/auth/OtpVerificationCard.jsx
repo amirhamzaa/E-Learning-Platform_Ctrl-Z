@@ -12,12 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-<<<<<<< HEAD
-import { useRouter } from "next/navigation";
 import { resendVerificationCode, verifyEmailCode } from "@/lib/api";
-=======
-import { resendOtp, verifyOtp } from "@/lib/auth";
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 const OTP_LENGTH = 6;
 const INITIAL_EXPIRY_SECONDS = 165; // 02:45
@@ -32,14 +27,7 @@ function formatTimer(totalSeconds) {
 
 export function OtpVerificationCard() {
   const router = useRouter();
-<<<<<<< HEAD
   const [email, setEmail] = useState("");
-=======
-  const searchParams = useSearchParams();
-  const emailParam = searchParams.get("email") || "";
-
-  const [email, setEmail] = useState(emailParam || "your registered email");
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""));
   const [activeIndex, setActiveIndex] = useState(0);
   const [expirySeconds, setExpirySeconds] = useState(INITIAL_EXPIRY_SECONDS);
@@ -51,7 +39,6 @@ export function OtpVerificationCard() {
   const inputRefs = useRef([]);
 
   useEffect(() => {
-<<<<<<< HEAD
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const qEmail = params.get("email");
@@ -67,12 +54,6 @@ export function OtpVerificationCard() {
       }
     }
   }, []);
-=======
-    if (emailParam) {
-      setEmail(emailParam);
-    }
-  }, [emailParam]);
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
   useEffect(() => {
     if (expirySeconds <= 0) return undefined;
@@ -159,7 +140,6 @@ export function OtpVerificationCard() {
 
   const handleResend = async () => {
     if (resendSeconds > 0) return;
-<<<<<<< HEAD
     if (!email) {
       setError("Email address is required to resend verification code.");
       return;
@@ -174,24 +154,6 @@ export function OtpVerificationCard() {
       );
     } catch (err) {
       setError(err.message || "Failed to resend verification code.");
-=======
-    setError("");
-    setStatusNotice(null);
-
-    try {
-      await resendOtp({
-        email: email.trim().toLowerCase(),
-        purpose: "email_verification",
-      });
-      setExpirySeconds(600); // 10 minutes validity
-      setResendSeconds(INITIAL_RESEND_SECONDS);
-      setStatusNotice({
-        type: "success",
-        message: `A new 6-digit verification code has been dispatched to ${email}.`,
-      });
-    } catch (err) {
-      setError(err.message || "Failed to resend code.");
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
     }
   };
 
@@ -222,7 +184,6 @@ export function OtpVerificationCard() {
 
     try {
       const code = digits.join("");
-<<<<<<< HEAD
       await verifyEmailCode(email, code);
       if (typeof window !== "undefined") {
         localStorage.removeItem("ss_pending_email");
@@ -236,30 +197,6 @@ export function OtpVerificationCard() {
     } catch (err) {
       setIsSubmitting(false);
       setError(err.message || "Invalid or expired verification code.");
-=======
-      await verifyOtp({
-        email: email.trim().toLowerCase(),
-        otp_code: code,
-        purpose: "email_verification",
-      });
-
-      setStatusNotice({
-        type: "success",
-        message: "Email verified successfully! Redirecting to student dashboard...",
-      });
-
-      setTimeout(() => {
-        router.push("/student/dashboard");
-      }, 1000);
-    } catch (err) {
-      setError(err.message || "Failed to verify code. Please check and try again.");
-      setStatusNotice({
-        type: "error",
-        message: err.message || "Verification failed.",
-      });
-    } finally {
-      setIsSubmitting(false);
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
     }
   };
 
@@ -278,13 +215,8 @@ export function OtpVerificationCard() {
         </h1>
         <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
           We have dispatched a 6-digit one-time password to{" "}
-<<<<<<< HEAD
           <span className="font-label-md text-on-surface font-semibold break-all">
             {email || "your registered email"}
-=======
-          <span className="font-label-md text-on-surface font-semibold break-all text-primary">
-            {email}
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
           </span>
           .
         </p>

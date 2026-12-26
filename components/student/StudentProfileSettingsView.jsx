@@ -26,8 +26,12 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PortalShell } from "@/components/dashboard/PortalShell";
-import { changeUserPassword, updateUserProfile } from "@/lib/auth";
-import { useAuthUser } from "@/lib/useAuthUser";
+import {
+  changePassword,
+  fetchMyProfile,
+  getCurrentUser as getCachedUser,
+  updateMyProfile,
+} from "@/lib/api";
 
 const STUDENT_TABS = [
   { id: "personal", label: "Personal Information", icon: IdCard },
@@ -72,8 +76,9 @@ const INITIAL_SESSIONS = [
 ];
 
 export function StudentProfileSettingsView() {
-  const authUser = useAuthUser();
   const [activeTab, setActiveTab] = useState("personal");
+  const [userRole, setUserRole] = useState("student");
+  const [userCode, setUserCode] = useState("");
   const avatarInputRef = useRef(null);
 
   // Profile fields persisted to backend User table
@@ -110,38 +115,137 @@ export function StudentProfileSettingsView() {
   const [savingPassword, setSavingPassword] = useState(false);
   const [notice, setNotice] = useState(null);
 
-  useEffect(() => {
-    if (!authUser) return;
-    setForm({
-      full_name: authUser.full_name || "",
-      email: authUser.email || "",
-      phone: authUser.phone || "",
-      date_of_birth: authUser.date_of_birth || "",
-      gender: authUser.gender || "",
-      institution: authUser.institution || "",
-      address: authUser.address || "",
-      headline: authUser.headline || "",
-      bio: authUser.bio || "",
-      linkedin_url: authUser.linkedin_url || "",
-      github_url: authUser.github_url || "",
-      portfolio_url: authUser.portfolio_url || "",
-      facebook_url: authUser.facebook_url || "",
-      avatar_url: authUser.avatar_url || "/images/header-avatar.jpg",
-    });
+  const syncUserCache = (patch) => {
+    if (typeof window === "undefined") return;
+    const existing = getCachedUser() || {};
+    const sanitizedPatch = { ...patch };
+    if (
+      sanitizedPatch.avatar_path &&
+      sanitizedPatch.avatar_path.includes("header-avatar.jpg")
+    ) {
+      sanitizedPatch.avatar_path = null;
+    }
+    const nextUser = { ...existing, ...sanitizedPatch };
+    localStorage.setItem("ss_current_user", JSON.stringify(nextUser));
+    if (nextUser.email && sanitizedPatch.avatar_path) {
+      localStorage.setItem(`ss_avatar_${nextUser.email}`, sanitizedPatch.avatar_path);
+    } else if (
+      nextUser.email &&
+      "avatar_path" in sanitizedPatch &&
+      !sanitizedPatch.avatar_path
+    ) {
+      localStorage.removeItem(`ss_avatar_${nextUser.email}`);
+    }
+    try {
+      const legacyRaw = localStorage.getItem("shikhbe_shobai_auth_user");
+      if (legacyRaw) {
+        const legacyUser = JSON.parse(legacyRaw);
+        localStorage.setItem(
+          "shikhbe_shobai_auth_user",
+          JSON.stringify({
+            ...legacyUser,
+            full_name: nextUser.full_name || legacyUser.full_name,
+            avatar_url: nextUser.avatar_path || legacyUser.avatar_url,
+          })
+        );
+      }
+    } catch {
+      // Ignore legacy cache sync errors
+    }
+    window.dispatchEvent(new Event("ss-profile-updated"));
+  };
 
-    if (typeof window !== "undefined" && authUser.email) {
-      const savedPrefs = localStorage.getItem(
-        `shikhbe_shobai_student_prefs_${authUser.email}`
-      );
-      if (savedPrefs) {
-        try {
-          setPrefs({ ...DEFAULT_PREFS, ...JSON.parse(savedPrefs) });
-        } catch {
-          // Ignore malformed prefs
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const cached = getCachedUser();
+    let legacyUser = null;
+    try {
+      const rawLegacy = localStorage.getItem("shikhbe_shobai_auth_user");
+      if (rawLegacy) legacyUser = JSON.parse(rawLegacy);
+    } catch {
+      legacyUser = null;
+    }
+
+    const baseUser = cached || legacyUser;
+    if (baseUser) {
+      if (baseUser.role) setUserRole(baseUser.role);
+      if (baseUser.public_code) setUserCode(baseUser.public_code);
+      const email = baseUser.email || "";
+      const savedAvatar =
+        (email && localStorage.getItem(`ss_avatar_${email}`)) ||
+        baseUser.avatar_path ||
+        baseUser.avatar_url ||
+        "/images/header-avatar.jpg";
+
+      let extraPrefs = {};
+      if (email) {
+        const savedPrefs = localStorage.getItem(`shikhbe_shobai_student_prefs_${email}`);
+        if (savedPrefs) {
+          try {
+            extraPrefs = JSON.parse(savedPrefs);
+            setPrefs((prev) => ({ ...prev, ...extraPrefs }));
+          } catch {
+            extraPrefs = {};
+          }
         }
       }
+
+      setForm((prev) => ({
+        ...prev,
+        full_name: baseUser.full_name || prev.full_name,
+        email: email || prev.email,
+        phone: baseUser.phone || extraPrefs.phone || prev.phone,
+        date_of_birth: baseUser.date_of_birth || extraPrefs.date_of_birth || prev.date_of_birth,
+        gender: baseUser.gender || extraPrefs.gender || prev.gender,
+        institution: baseUser.institution || extraPrefs.institution || prev.institution,
+        address: baseUser.address || extraPrefs.address || prev.address,
+        headline: baseUser.headline || extraPrefs.headline || prev.headline,
+        bio: baseUser.bio || extraPrefs.bio || prev.bio,
+        linkedin_url: baseUser.linkedin_url || extraPrefs.linkedin_url || prev.linkedin_url,
+        github_url: baseUser.github_url || extraPrefs.github_url || prev.github_url,
+        portfolio_url: baseUser.portfolio_url || extraPrefs.portfolio_url || prev.portfolio_url,
+        facebook_url: baseUser.facebook_url || extraPrefs.facebook_url || prev.facebook_url,
+        avatar_url: savedAvatar,
+      }));
     }
-  }, [authUser]);
+
+    fetchMyProfile()
+      .then((user) => {
+        if (!user) return;
+        if (user.role) setUserRole(user.role);
+        if (user.public_code) setUserCode(user.public_code);
+        const email = user.email || baseUser?.email || "";
+        const localAvatar =
+          (email && localStorage.getItem(`ss_avatar_${email}`)) ||
+          user.profile?.avatar_path ||
+          user.avatar_path ||
+          baseUser?.avatar_path ||
+          baseUser?.avatar_url ||
+          "/images/header-avatar.jpg";
+
+        setForm((prev) => ({
+          ...prev,
+          full_name: user.profile?.full_name || user.full_name || prev.full_name,
+          email: email || prev.email,
+          phone: user.profile?.phone || prev.phone,
+          headline: user.profile?.headline || prev.headline,
+          bio: user.profile?.bio || prev.bio,
+          portfolio_url: user.profile?.portfolio_url || prev.portfolio_url,
+          avatar_url: localAvatar,
+        }));
+
+        syncUserCache({
+          full_name: user.profile?.full_name || user.full_name,
+          email,
+          role: user.role,
+          public_code: user.public_code,
+          avatar_path: localAvatar,
+        });
+      })
+      .catch(() => {
+        // Keep cached user if offline or token expired
+      });
+  }, []);
 
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -163,9 +267,24 @@ export function StudentProfileSettingsView() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        updateField("avatar_url", reader.result);
-      }
+      if (typeof reader.result !== "string") return;
+      const img = new window.Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const compressed = canvas.toDataURL("image/jpeg", 0.85);
+        updateField("avatar_url", compressed);
+        syncUserCache({ avatar_path: compressed, email: form.email });
+        setNotice({ type: "success", text: "Profile photo updated!" });
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -211,23 +330,31 @@ export function StudentProfileSettingsView() {
       return;
     }
 
-    savePrefsToStorage(prefs);
+    const nextPrefs = {
+      ...prefs,
+      date_of_birth: form.date_of_birth,
+      gender: form.gender,
+      institution: form.institution.trim(),
+      address: form.address.trim(),
+      linkedin_url: form.linkedin_url.trim(),
+      github_url: form.github_url.trim(),
+      facebook_url: form.facebook_url.trim(),
+    };
+    savePrefsToStorage(nextPrefs);
     setSavingProfile(true);
     try {
-      await updateUserProfile({
+      await updateMyProfile({
         full_name: form.full_name.trim(),
-        phone: form.phone.trim(),
-        date_of_birth: form.date_of_birth,
-        gender: form.gender,
-        institution: form.institution.trim(),
-        address: form.address.trim(),
-        headline: form.headline.trim(),
-        bio: form.bio.trim(),
-        linkedin_url: form.linkedin_url.trim(),
-        github_url: form.github_url.trim(),
-        portfolio_url: form.portfolio_url.trim(),
-        facebook_url: form.facebook_url.trim(),
-        avatar_url: form.avatar_url,
+        phone: form.phone.trim() || null,
+        headline: form.headline.trim() || null,
+        bio: form.bio.trim() || null,
+        portfolio_url: form.portfolio_url.trim() || null,
+      });
+
+      syncUserCache({
+        full_name: form.full_name.trim(),
+        email: form.email,
+        avatar_path: form.avatar_url,
       });
 
       setNotice({
@@ -263,7 +390,11 @@ export function StudentProfileSettingsView() {
 
     setSavingPassword(true);
     try {
-      await changeUserPassword(passwords);
+      await changePassword(
+        passwords.current_password,
+        passwords.new_password,
+        passwords.confirm_password
+      );
       setPasswords({ current_password: "", new_password: "", confirm_password: "" });
       setNotice({ type: "success", text: "Password updated successfully!" });
     } catch (err) {
@@ -275,10 +406,10 @@ export function StudentProfileSettingsView() {
 
   return (
     <PortalShell
-      activeRole="student"
+      activeRole={userRole}
       activeNav="profile-settings"
       userName={form.full_name || "Student Learner"}
-      userMeta={form.email || "Student Account"}
+      userMeta={userCode || form.email || "Student Account"}
       userAvatar={form.avatar_url || "/images/header-avatar.jpg"}
     >
       <div className="max-w-6xl mx-auto w-full flex flex-col gap-space-lg">
@@ -370,11 +501,10 @@ export function StudentProfileSettingsView() {
                 {/* Avatar Banner */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-space-md pb-space-md border-b border-surface-container-high">
                   <div className="relative w-20 h-20 rounded-full overflow-hidden ring-4 ring-primary-container/15 shrink-0">
-                    <Image
+                    <img
                       src={form.avatar_url || "/images/header-avatar.jpg"}
                       alt={form.full_name || "Student Avatar"}
-                      fill
-                      className="object-cover"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1">

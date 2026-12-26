@@ -133,10 +133,19 @@ export function ProfileSettingsView() {
   const syncUserCache = (patch) => {
     if (typeof window === "undefined") return;
     const existing = getCurrentUser() || {};
-    const nextUser = { ...existing, ...patch };
+    const sanitizedPatch = { ...patch };
+    if (
+      sanitizedPatch.avatar_path &&
+      sanitizedPatch.avatar_path.includes("header-avatar.jpg")
+    ) {
+      sanitizedPatch.avatar_path = null;
+    }
+    const nextUser = { ...existing, ...sanitizedPatch };
     localStorage.setItem("ss_current_user", JSON.stringify(nextUser));
-    if (nextUser.email && patch.avatar_path) {
-      localStorage.setItem(`ss_avatar_${nextUser.email}`, patch.avatar_path);
+    if (nextUser.email && sanitizedPatch.avatar_path) {
+      localStorage.setItem(`ss_avatar_${nextUser.email}`, sanitizedPatch.avatar_path);
+    } else if (nextUser.email && "avatar_path" in sanitizedPatch && !sanitizedPatch.avatar_path) {
+      localStorage.removeItem(`ss_avatar_${nextUser.email}`);
     }
     setCurrentUser(nextUser);
     window.dispatchEvent(new Event("ss-profile-updated"));

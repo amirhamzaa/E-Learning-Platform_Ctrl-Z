@@ -5,11 +5,7 @@ import Link from "next/link";
 import { Bell, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SITE_ASSETS } from "@/data/homepage";
-<<<<<<< HEAD
 import { getCurrentUser, fetchUnreadNotificationCount, logoutUser } from "@/lib/api";
-=======
-import { useAuthUser } from "@/lib/useAuthUser";
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 const PUBLIC_NAV_ITEMS = [
   { label: "Home", href: "/", key: "home" },
@@ -24,7 +20,6 @@ const PUBLIC_NAV_ITEMS = [
 export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchValue, setSearchValue] = useState(initialSearch);
-<<<<<<< HEAD
   const [currentUser, setCurrentUser] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -53,9 +48,6 @@ export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit
       window.removeEventListener("storage", syncUser);
     };
   }, []);
-=======
-  const authUser = useAuthUser();
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -170,7 +162,6 @@ export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit
             />
           </form>
 
-<<<<<<< HEAD
           <div className="flex items-center gap-space-xs sm:gap-space-sm">
             {currentUser ? (
               <>
@@ -212,16 +203,6 @@ export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit
                   Sign Out
                 </button>
               </>
-=======
-          <div className="flex items-center gap-space-sm">
-            {authUser ? (
-              <Link
-                href="/student/dashboard"
-                className="hidden sm:inline-flex items-center gap-2 px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
-              >
-                <span>{authUser.full_name}</span>
-              </Link>
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
             ) : (
               <>
                 <Link
@@ -238,22 +219,6 @@ export function SiteHeader({ activePath = "", initialSearch = "", onSearchSubmit
                 </Link>
               </>
             )}
-<<<<<<< HEAD
-=======
-            <Link
-              href="/student/dashboard"
-              aria-label="Student Dashboard"
-              className="hidden sm:block shrink-0"
-            >
-              <Image
-                src={SITE_ASSETS.headerAvatar}
-                alt="Profile"
-                width={32}
-                height={32}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-high ml-space-xs"
-              />
-            </Link>
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}

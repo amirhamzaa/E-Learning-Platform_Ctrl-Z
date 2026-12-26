@@ -2,55 +2,59 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, Star } from "lucide-react";
+import { Clock, Star, User } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { COURSE_TRACK_FILTERS, FEATURED_COURSES } from "@/data/homepage";
+import { COURSE_TRACK_FILTERS } from "@/data/homepage";
 import { Container } from "@/components/ui/Container";
-import { fetchCourses } from "@/lib/courses";
+import { fetchCourses } from "@/lib/api";
 
 export function FeaturedCourses() {
   const [activeTrack, setActiveTrack] = useState("All Tracks");
   const [liveCourses, setLiveCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchCourses().then((list) => {
-      if (Array.isArray(list)) {
+    fetchCourses()
+      .then((res) => {
+        const list = Array.isArray(res?.items)
+          ? res.items
+          : Array.isArray(res)
+          ? res
+          : [];
         setLiveCourses(list);
-      }
-    });
+      })
+      .catch(() => setLiveCourses([]))
+      .finally(() => setLoading(false));
   }, []);
 
-  const mappedLiveCourses = useMemo(
+  const combinedCourses = useMemo(
     () =>
       liveCourses.map((c) => ({
         id: `live-${c.id}`,
         courseId: c.id,
         slug: c.slug,
-        track: c.category || "Web & Software Dev",
-        thumbnail: c.thumbnail_url || "/images/video-learn-screen.jpg",
+        track: c.category_name || "All Tracks",
+        thumbnail: c.thumbnail_path || "/images/catalog-1.jpg",
         thumbnailAlt: c.title,
-        badges: [
-          { label: c.category || "Course", variant: "primary" },
-          { label: `${c.lessons?.length || 0} Videos`, variant: "secondary" },
-        ],
-        duration: `${c.lessons?.length || 0} Lessons`,
+        badges: [{ label: c.category_name || "Course", variant: "primary" }],
+        duration: c.duration_label || "Self-paced",
         title: c.title,
-        instructorAvatar: "/images/header-avatar.jpg",
-        instructorAvatarAlt: c.instructor_name || "Instructor",
-        instructorName: c.instructor_name || "Engr. Tanvir Hasan",
+        instructorAvatar: c.instructor_avatar || null,
+        instructorAvatarAlt: (c.instructor_names && c.instructor_names[0]) || "Instructor",
+        instructorName: (c.instructor_names && c.instructor_names[0]) || "Shikhbe Shobai Instructor",
         rating: "5.0",
-        reviewsCount: "New",
-        originalPrice: "",
-        price: c.is_free ? "Free" : `৳${c.price}`,
-        href: `/video-learning?courseId=${c.id}`,
-        ctaLabel: "Watch Course",
+        reviewsCount: "Live",
+        originalPrice: c.discount_price_bdt
+          ? `৳ ${Number(c.discount_price_bdt).toLocaleString()}`
+          : "",
+        price:
+          Number(c.price_bdt) === 0
+            ? "Free"
+            : `৳ ${Number(c.price_bdt).toLocaleString()}`,
+        href: `/course-details?slug=${c.slug}`,
+        ctaLabel: "Enroll Now",
       })),
     [liveCourses]
-  );
-
-  const combinedCourses = useMemo(
-    () => [...mappedLiveCourses, ...FEATURED_COURSES],
-    [mappedLiveCourses]
   );
 
   const filteredCourses =
@@ -149,12 +153,7 @@ export function FeaturedCourses() {
 
                   <h3 className="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-bold line-clamp-2">
                     <Link
-<<<<<<< HEAD
                       href={`/course-details?slug=${course.slug}`}
-=======
-                      href={course.href || "#upcoming-batches"}
-                      data-path={`/courses/${course.slug}`}
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                     >
                       {course.title}
                     </Link>
@@ -162,13 +161,18 @@ export function FeaturedCourses() {
 
                   {/* Instructor info */}
                   <div className="flex items-center gap-2 mt-1">
-                    <Image
-                      src={course.instructorAvatar}
-                      alt={course.instructorAvatarAlt}
-                      width={28}
-                      height={28}
-                      className="w-7 h-7 rounded-full object-cover shrink-0"
-                    />
+                    {course.instructorAvatar &&
+                    !course.instructorAvatar.includes("header-avatar.jpg") ? (
+                      <img
+                        src={course.instructorAvatar}
+                        alt={course.instructorAvatarAlt}
+                        className="w-7 h-7 rounded-full object-cover shrink-0"
+                      />
+                    ) : (
+                      <span className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+                        <User className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    )}
                     <span className="font-body-sm text-body-sm text-on-surface-variant font-medium">
                       {course.instructorName}
                     </span>
@@ -199,18 +203,10 @@ export function FeaturedCourses() {
                     </span>
                   </div>
                   <Link
-<<<<<<< HEAD
                     href={`/course-details?slug=${course.slug}`}
                     className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm"
                   >
                     Enroll Now
-=======
-                    href={course.href || "#upcoming-batches"}
-                    data-path={`/courses/${course.slug}`}
-                    className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm"
-                  >
-                    {course.ctaLabel || "Enroll Now"}
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                   </Link>
                 </div>
               </div>

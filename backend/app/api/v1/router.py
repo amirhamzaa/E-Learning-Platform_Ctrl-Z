@@ -26,7 +26,9 @@ from app.api.v1.endpoints import (
     notifications,
     payments,
     quizzes,
+    slider,
     student,
+    upcoming_batches,
     users,
 )
 
@@ -56,4 +58,6 @@ api_router.include_router(notifications.router)
 api_router.include_router(admin_system.router)
 api_router.include_router(student.router)
 api_router.include_router(chat.router)
+api_router.include_router(slider.router)
+api_router.include_router(upcoming_batches.router)
 

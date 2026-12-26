@@ -26,12 +26,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SITE_ASSETS } from "@/data/homepage";
 import { STUDENT_PROFILE, STUDENT_SIDEBAR_ITEMS } from "@/data/studentDashboard";
-<<<<<<< HEAD
 import { getCurrentUser, logoutUser } from "@/lib/api";
-=======
-import { logoutUser } from "@/lib/auth";
-import { useAuthUser } from "@/lib/useAuthUser";
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 function renderSidebarIcon(icon) {
   const iconClass = "w-5 h-5 shrink-0";
@@ -73,7 +68,6 @@ export function StudentDashboardShell({ children }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-<<<<<<< HEAD
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
@@ -94,9 +88,6 @@ export function StudentDashboardShell({ children }) {
       window.removeEventListener("storage", syncUser);
     };
   }, []);
-=======
-  const authUser = useAuthUser();
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -182,12 +173,7 @@ export function StudentDashboardShell({ children }) {
       <div className="p-space-md">
         <button
           type="button"
-<<<<<<< HEAD
           onClick={handleLogout}
-=======
-          onClick={() => logoutUser()}
-          data-path="login"
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
           className="w-full flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
         >
           <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -249,7 +235,6 @@ export function StudentDashboardShell({ children }) {
           </div>
 
           <div className="flex items-center gap-space-sm sm:gap-space-md shrink-0">
-<<<<<<< HEAD
             <Link
               href="/profile-settings"
               className="flex items-center gap-space-xs"
@@ -257,58 +242,14 @@ export function StudentDashboardShell({ children }) {
               <img
                 src={currentUser?.avatar_path || STUDENT_PROFILE.avatar}
                 alt={displayName}
-=======
-            <a
-              href="#live-room"
-              data-path="live-classes"
-              className="hidden sm:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm"
-            >
-              <span
-                aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full bg-tertiary inline-block"
-              />
-              <span>Live Session</span>
-            </a>
-
-            <a
-              href="#announcements"
-              aria-label="View notifications"
-              data-path="notifications"
-              className="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
-            >
-              <Bell className="w-[22px] h-[22px]" aria-hidden="true" />
-              <span
-                aria-hidden="true"
-                className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary-container"
-              />
-            </a>
-
-            <Link
-              href="/profile-settings"
-              data-path="profile-settings"
-              className="flex items-center gap-space-xs"
-            >
-              <Image
-                src={authUser?.avatar_url || STUDENT_PROFILE.avatar}
-                alt="Profile"
-                width={32}
-                height={32}
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                 className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20 shrink-0"
               />
               <div className="hidden md:flex flex-col text-left">
                 <span className="font-label-md text-label-md text-on-surface font-semibold leading-tight">
-<<<<<<< HEAD
                   {displayName}
                 </span>
                 <span className="font-caption text-caption text-secondary font-medium">
                   {displayMeta}
-=======
-                  {authUser?.full_name || STUDENT_PROFILE.roleLabel}
-                </span>
-                <span className="font-caption text-caption text-secondary font-medium">
-                  {authUser?.email || STUDENT_PROFILE.studentId}
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                 </span>
               </div>
             </Link>

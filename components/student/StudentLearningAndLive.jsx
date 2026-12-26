@@ -17,11 +17,7 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SECONDARY_COURSES } from "@/data/studentDashboard";
-<<<<<<< HEAD
 import { fetchStudentEnrollments } from "@/lib/api";
-=======
-import { fetchCourses } from "@/lib/courses";
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 const INITIAL_COUNTDOWN_SECONDS = 2 * 3600 + 37 * 60 + 42; // 02:37:42
 
@@ -40,7 +36,6 @@ function splitCountdown(totalSeconds) {
 export function StudentLearningAndLive() {
   const [secondsLeft, setSecondsLeft] = useState(INITIAL_COUNTDOWN_SECONDS);
   const [actionHint, setActionHint] = useState(null);
-<<<<<<< HEAD
   const [liveEnrollment, setLiveEnrollment] = useState(null);
 
   useEffect(() => {
@@ -55,12 +50,6 @@ export function StudentLearningAndLive() {
     return () => {
       active = false;
     };
-=======
-  const [publishedCourses, setPublishedCourses] = useState([]);
-
-  useEffect(() => {
-    fetchCourses().then((list) => setPublishedCourses(list));
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
   }, []);
 
   useEffect(() => {

@@ -2,27 +2,37 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Search, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NAV_LINKS, SITE_ASSETS } from "@/data/homepage";
-<<<<<<< HEAD
 import { getCurrentUser } from "@/lib/api";
-=======
-import { useAuthUser } from "@/lib/useAuthUser";
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-<<<<<<< HEAD
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
-    setCurrentUser(getCurrentUser());
+    const syncUser = () => {
+      const u = getCurrentUser();
+      if (u?.email) {
+        const localAvatar = localStorage.getItem(`ss_avatar_${u.email}`);
+        const rawAvatar = localAvatar || u.avatar_path || null;
+        const cleanAvatar =
+          rawAvatar && !rawAvatar.includes("header-avatar.jpg") ? rawAvatar : null;
+        setCurrentUser({ ...u, avatar_path: cleanAvatar });
+      } else {
+        setCurrentUser(u);
+      }
+    };
+    syncUser();
+    window.addEventListener("ss-profile-updated", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("ss-profile-updated", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
   }, []);
-=======
-  const authUser = useAuthUser();
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -107,65 +117,40 @@ export function Header() {
           </form>
 
           <div className="flex items-center gap-space-sm">
-<<<<<<< HEAD
             {currentUser ? (
               <Link
                 href={getDashboardHref()}
                 className="inline-flex items-center gap-2 px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
               >
                 <span>Dashboard</span>
-                <Image
-                  src={SITE_ASSETS.headerAvatar}
-                  alt={currentUser.name || "User Profile"}
-                  width={24}
-                  height={24}
-                  className="w-6 h-6 rounded-full object-cover ring-1 ring-white/50"
-                />
-=======
-            {authUser ? (
-              <Link
-                href="/student/dashboard"
-                className="hidden sm:inline-flex items-center gap-2 px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors"
-              >
-                <span>{authUser.full_name}</span>
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
+                {currentUser.avatar_path ? (
+                  <img
+                    src={currentUser.avatar_path}
+                    alt={currentUser.full_name || "User Profile"}
+                    className="w-6 h-6 rounded-full object-cover ring-1 ring-white/50"
+                  />
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                    <User className="w-3.5 h-3.5 text-on-primary" aria-hidden="true" />
+                  </span>
+                )}
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-<<<<<<< HEAD
-=======
-                  data-path="/login"
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                   className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-<<<<<<< HEAD
-=======
-                  data-path="/register"
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
                   className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
                 >
                   Register
                 </Link>
               </>
             )}
-<<<<<<< HEAD
-=======
-            <Link href="/student/dashboard" aria-label="Student Dashboard">
-              <Image
-                src={SITE_ASSETS.headerAvatar}
-                alt="Profile"
-                width={32}
-                height={32}
-                className="hidden sm:block w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-high ml-space-xs cursor-pointer hover:opacity-90"
-              />
-            </Link>
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -224,7 +209,6 @@ export function Header() {
             </nav>
 
             <div className="flex sm:hidden items-center gap-space-sm pt-space-sm border-t border-brand-border">
-<<<<<<< HEAD
               {currentUser ? (
                 <Link
                   href={getDashboardHref()}
@@ -251,24 +235,6 @@ export function Header() {
                   </Link>
                 </>
               )}
-=======
-              <Link
-                href="/login"
-                data-path="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                data-path="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
-              >
-                Register
-              </Link>
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
             </div>
           </div>
         </div>

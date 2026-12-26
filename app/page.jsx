@@ -4,7 +4,6 @@ import { CareerTransformation } from "@/components/home/CareerTransformation";
 import { FeaturedCourses } from "@/components/home/FeaturedCourses";
 import { HeroSection } from "@/components/home/HeroSection";
 import { IndustrySectors } from "@/components/home/IndustrySectors";
-import { InstructorsSection } from "@/components/home/InstructorsSection";
 import { LatestArticles } from "@/components/home/LatestArticles";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { StatsBanner } from "@/components/home/StatsBanner";
@@ -23,7 +22,6 @@ export default function HomePage() {
           <FeaturedCourses />
           <UpcomingBatches />
           <CareerTransformation />
-          <InstructorsSection />
           <SuccessStories />
           <LatestArticles />
           <NewsletterSection />

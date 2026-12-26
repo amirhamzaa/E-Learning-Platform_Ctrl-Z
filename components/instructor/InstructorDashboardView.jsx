@@ -6,19 +6,26 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  ImageIcon,
+  Layers,
   PlusCircle,
+  Trash2,
+  Upload,
   Video,
   X,
   XCircle,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createInstructorCourse,
   fetchCourseCategories,
   fetchInstructorCourses,
   getCurrentUser,
+  uploadCourseThumbnail,
 } from "@/lib/api";
 import { PortalShell } from "@/components/dashboard/PortalShell";
+import { CategoryManager } from "@/components/common/CategoryManager";
+import { UpcomingBatchManager } from "@/components/common/UpcomingBatchManager";
 
 function renderStatusBadge(course) {
   if (course.publish_status === "published" && course.approval_status === "approved") {
@@ -57,9 +64,102 @@ export function InstructorDashboardView() {
   const [title, setTitle] = useState("");
   const [shortDescription, setShortDescription] = useState("");
   const [priceBdt, setPriceBdt] = useState("0");
-  const [videoUrl, setVideoUrl] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [durationLabel, setDurationLabel] = useState("");
+  const [thumbnailPath, setThumbnailPath] = useState("");
+  const [thumbnailPreview, setThumbnailPreview] = useState("");
+  const [uploadingThumb, setUploadingThumb] = useState(false);
+  const thumbInputRef = useRef(null);
+
+  const [modules, setModules] = useState([
+    {
+      title: "Module 1",
+      lessons: [{ title: "Lesson 1", video_url: "" }],
+    },
+  ]);
+
+  const handleThumbUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploadingThumb(true);
+    setNotice({ type: "", text: "" });
+    try {
+      const localUrl = URL.createObjectURL(file);
+      setThumbnailPreview(localUrl);
+      const res = await uploadCourseThumbnail(file);
+      if (res?.url) {
+        setThumbnailPath(res.url);
+      }
+    } catch (err) {
+      setThumbnailPreview("");
+      setThumbnailPath("");
+      setNotice({ type: "error", text: err.message || "Failed to upload course image." });
+    } finally {
+      setUploadingThumb(false);
+      if (thumbInputRef.current) thumbInputRef.current.value = "";
+    }
+  };
+
+  const handleAddModule = () => {
+    setModules((prev) => [
+      ...prev,
+      {
+        title: `Module ${prev.length + 1}`,
+        lessons: [{ title: "Lesson 1", video_url: "" }],
+      },
+    ]);
+  };
+
+  const handleRemoveModule = (modIdx) => {
+    setModules((prev) => prev.filter((_, i) => i !== modIdx));
+  };
+
+  const handleModuleTitleChange = (modIdx, value) => {
+    setModules((prev) =>
+      prev.map((m, i) => (i === modIdx ? { ...m, title: value } : m))
+    );
+  };
+
+  const handleAddLesson = (modIdx) => {
+    setModules((prev) =>
+      prev.map((m, i) =>
+        i === modIdx
+          ? {
+              ...m,
+              lessons: [
+                ...m.lessons,
+                { title: `Lesson ${m.lessons.length + 1}`, video_url: "" },
+              ],
+            }
+          : m
+      )
+    );
+  };
+
+  const handleRemoveLesson = (modIdx, lesIdx) => {
+    setModules((prev) =>
+      prev.map((m, i) =>
+        i === modIdx
+          ? { ...m, lessons: m.lessons.filter((_, j) => j !== lesIdx) }
+          : m
+      )
+    );
+  };
+
+  const handleLessonChange = (modIdx, lesIdx, field, value) => {
+    setModules((prev) =>
+      prev.map((m, i) =>
+        i === modIdx
+          ? {
+              ...m,
+              lessons: m.lessons.map((l, j) =>
+                j === lesIdx ? { ...l, [field]: value } : l
+              ),
+            }
+          : m
+      )
+    );
+  };
 
   const loadCourses = async () => {
     setLoading(true);
@@ -103,20 +203,35 @@ export function InstructorDashboardView() {
 
     setSubmitting(true);
     try {
+      const cleanedModules = modules
+        .map((m) => ({
+          title: m.title.trim(),
+          lessons: m.lessons
+            .map((l) => ({
+              title: l.title.trim(),
+              video_url: l.video_url.trim() || null,
+            }))
+            .filter((l) => l.title.length > 0),
+        }))
+        .filter((m) => m.title.length > 0);
+
       await createInstructorCourse({
         title: title.trim(),
         short_description: shortDescription.trim() || null,
         price_bdt: numericPrice,
-        video_url: videoUrl.trim() || null,
+        thumbnail_path: thumbnailPath || null,
         category_id: categoryId ? Number(categoryId) : null,
         duration_label: durationLabel.trim() || null,
+        modules: cleanedModules,
       });
 
       setTitle("");
       setShortDescription("");
       setPriceBdt("0");
-      setVideoUrl("");
       setDurationLabel("");
+      setThumbnailPath("");
+      setThumbnailPreview("");
+      setModules([{ title: "Module 1", lessons: [{ title: "Lesson 1", video_url: "" }] }]);
       setShowCreateForm(false);
       setNotice({
         type: "success",
@@ -308,23 +423,53 @@ export function InstructorDashboardView() {
                 </select>
               </div>
 
-              <div className="flex flex-col gap-1.5 md:col-span-2">
-                <label htmlFor="inst-video" className="font-label-md text-label-md text-on-surface">
-                  Video Link (YouTube or Google Drive)
+              {/* Course Thumbnail Image Upload */}
+              <div className="flex flex-col gap-2 md:col-span-2">
+                <label className="font-label-md text-label-md text-on-surface">
+                  Course Image / Thumbnail
                 </label>
-                <div className="relative">
-                  <Video
-                    className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant"
-                    aria-hidden="true"
-                  />
+                <div className="flex flex-wrap items-center gap-4">
                   <input
-                    id="inst-video"
-                    type="url"
-                    value={videoUrl}
-                    onChange={(e) => setVideoUrl(e.target.value)}
-                    placeholder="https://www.youtube.com/watch?v=... or https://drive.google.com/file/d/..."
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container/25"
+                    ref={thumbInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleThumbUpload}
+                    className="hidden"
                   />
+                  <button
+                    type="button"
+                    disabled={uploadingThumb}
+                    onClick={() => thumbInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-label-sm font-semibold hover:bg-surface-container-high disabled:opacity-50"
+                  >
+                    <Upload className="w-4 h-4" aria-hidden="true" />
+                    <span>{uploadingThumb ? "Uploading..." : "Upload Course Image"}</span>
+                  </button>
+                  {thumbnailPreview ? (
+                    <div className="relative w-32 h-20 rounded-lg overflow-hidden bg-surface-container shadow-sm">
+                      <img
+                        src={thumbnailPreview}
+                        alt="Course thumbnail preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setThumbnailPreview("");
+                          setThumbnailPath("");
+                        }}
+                        aria-label="Remove thumbnail"
+                        className="absolute top-1 right-1 p-0.5 rounded-full bg-black/70 text-white hover:bg-error"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="font-caption text-caption text-on-surface-variant inline-flex items-center gap-1.5">
+                      <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                      JPG, PNG or WEBP
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -340,6 +485,107 @@ export function InstructorDashboardView() {
                   placeholder="e.g. 6 Weeks"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary-container/25"
                 />
+              </div>
+
+              {/* Modules & Lessons Builder */}
+              <div className="md:col-span-2 flex flex-col gap-3 pt-2 border-t border-surface-container">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-primary" aria-hidden="true" />
+                    <h3 className="font-title-md font-bold text-on-surface">
+                      Modules &amp; Lessons
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddModule}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed font-label-sm font-semibold hover:opacity-90"
+                  >
+                    <PlusCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>Add Module</span>
+                  </button>
+                </div>
+
+                {modules.map((mod, modIdx) => (
+                  <div
+                    key={modIdx}
+                    className="rounded-xl bg-surface-container-low p-4 flex flex-col gap-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={mod.title}
+                        onChange={(e) => handleModuleTitleChange(modIdx, e.target.value)}
+                        placeholder={`Module ${modIdx + 1} title`}
+                        className="flex-1 px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-title-md font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-primary-container/25"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleAddLesson(modIdx)}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container text-primary font-label-sm font-semibold hover:bg-surface-container-high shrink-0"
+                      >
+                        <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Add Lesson</span>
+                      </button>
+                      {modules.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveModule(modIdx)}
+                          aria-label="Remove module"
+                          className="p-2 rounded-lg text-error hover:bg-error-container shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2 pl-2 border-l-2 border-primary-container/30">
+                      {mod.lessons.map((les, lesIdx) => (
+                        <div
+                          key={lesIdx}
+                          className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center"
+                        >
+                          <input
+                            type="text"
+                            value={les.title}
+                            onChange={(e) =>
+                              handleLessonChange(modIdx, lesIdx, "title", e.target.value)
+                            }
+                            placeholder={`Lesson ${lesIdx + 1} title`}
+                            className="md:col-span-5 px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface text-sm focus:outline-none"
+                          />
+                          <div className="md:col-span-6 relative">
+                            <Video
+                              className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+                              aria-hidden="true"
+                            />
+                            <input
+                              type="url"
+                              value={les.video_url}
+                              onChange={(e) =>
+                                handleLessonChange(modIdx, lesIdx, "video_url", e.target.value)
+                              }
+                              placeholder="YouTube or Google Drive video link"
+                              className="w-full pl-9 pr-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface text-sm focus:outline-none"
+                            />
+                          </div>
+                          <div className="md:col-span-1 flex justify-end">
+                            {mod.lessons.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveLesson(modIdx, lesIdx)}
+                                aria-label="Remove lesson"
+                                className="p-1.5 rounded-lg text-error hover:bg-error-container"
+                              >
+                                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
 
               <div className="md:col-span-2 flex items-center justify-end gap-2 pt-2">
@@ -432,6 +678,18 @@ export function InstructorDashboardView() {
             </div>
           )}
         </section>
+
+        {/* Course Categories (Create & Delete) */}
+        <CategoryManager
+          mode="instructor"
+          onCategoriesChange={(list) => {
+            setCategories(list);
+            if (!categoryId && list.length > 0) setCategoryId(String(list[0].id));
+          }}
+        />
+
+        {/* Upcoming Live Batches (Submit for Admin Approval) */}
+        <UpcomingBatchManager mode="instructor" />
       </div>
     </PortalShell>
   );

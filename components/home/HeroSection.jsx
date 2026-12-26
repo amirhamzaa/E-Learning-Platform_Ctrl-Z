@@ -5,6 +5,8 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  ChevronLeft,
+  ChevronRight,
   PlayCircle,
   Search,
   ShieldCheck,
@@ -13,12 +15,35 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HERO_POPULAR_TAGS, SITE_ASSETS } from "@/data/homepage";
+import { fetchHeroSlides } from "@/lib/api";
 import { Container } from "@/components/ui/Container";
 
 export function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [slides, setSlides] = useState([]);
+  const [activeSlide, setActiveSlide] = useState(0);
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    fetchHeroSlides()
+      .then((res) => {
+        if (Array.isArray(res?.items) && res.items.length > 0) {
+          setSlides(res.items.map((item) => item.url));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  const currentHeroSrc = slides.length > 0 ? slides[activeSlide % slides.length] : SITE_ASSETS.heroStudio;
 
   useEffect(() => {
     if (!demoModalOpen) return;
@@ -151,18 +176,52 @@ export function HeroSection() {
           {/* Right: Layered Visual Composite with Real Stats */}
           <div className="lg:col-span-5 relative pt-2 pb-6 sm:pb-4 lg:py-0">
             <div className="relative mx-auto max-w-md lg:max-w-none">
-              <div className="rounded-2xl overflow-hidden shadow-xl bg-surface-container-low aspect-[4/5] relative">
-                <Image
-                  src={SITE_ASSETS.heroStudio}
-                  alt="Modern collaborative educational studio in Dhaka with students and mentors working on UI code and design interfaces"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
+              <div className="rounded-2xl overflow-hidden shadow-xl bg-surface-container-low aspect-[4/5] relative group">
+                <img
+                  src={currentHeroSrc}
+                  alt="Shikhbe Shobai showcase slide"
+                  className="w-full h-full object-cover transition-all duration-700"
                 />
+                {slides.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)
+                      }
+                      aria-label="Previous slide"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
+                      aria-label="Next slide"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    <div className="absolute top-4 right-4 flex items-center gap-1.5 z-10">
+                      {slides.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          aria-label={`Go to slide ${idx + 1}`}
+                          onClick={() => setActiveSlide(idx)}
+                          className={`h-2 rounded-full transition-all ${
+                            idx === activeSlide % slides.length
+                              ? "w-6 bg-white"
+                              : "w-2 bg-white/50 hover:bg-white/80"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent pointer-events-none"
                 />
                 <div className="absolute bottom-6 left-6 right-6 text-on-primary">
                   <span className="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-secondary-fixed/30 backdrop-blur-md text-secondary-fixed uppercase font-semibold inline-block">

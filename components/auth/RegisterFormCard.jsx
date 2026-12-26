@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -19,12 +18,8 @@ import {
   User,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-<<<<<<< HEAD
 import { useRouter } from "next/navigation";
 import { registerStudent } from "@/lib/api";
-=======
-import { registerUser } from "@/lib/auth";
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BD_MOBILE_PATTERN = /^1[3-9]\d{8}$/;
@@ -199,7 +194,6 @@ export function RegisterFormCard() {
     setIsSubmitting(true);
 
     try {
-<<<<<<< HEAD
       const regResult = await registerStudent({
         full_name: fullName.trim(),
         email: email.trim().toLowerCase(),
@@ -222,30 +216,6 @@ export function RegisterFormCard() {
       setIsSubmitting(false);
       const msg = err.message || "Failed to create account. Please check your information.";
       setStatusNotice(msg);
-=======
-      await registerUser({
-        full_name: fullName.trim(),
-        email: email.trim().toLowerCase(),
-        password,
-        confirm_password: confirmPassword,
-      });
-
-      setStatusNotice({
-        type: "success",
-        message: "Account created! A 6-digit verification code has been sent to your email. Redirecting...",
-      });
-
-      setTimeout(() => {
-        router.push(`/otp-verification?email=${encodeURIComponent(email.trim().toLowerCase())}`);
-      }, 1000);
-    } catch (err) {
-      setStatusNotice({
-        type: "error",
-        message: err.message || "Failed to register. Please check your details and try again.",
-      });
-    } finally {
-      setIsSubmitting(false);
->>>>>>> 933c7f59fa6ca64cde23cfe8eeeca7585a5fe503
     }
   };
 

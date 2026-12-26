@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CategoryManager } from "@/components/common/CategoryManager";
+import { UpcomingBatchManager } from "@/components/common/UpcomingBatchManager";
 import {
   Activity,
   Ban,
@@ -9,16 +11,19 @@ import {
   Clock,
   ExternalLink,
   GraduationCap,
+  ImageIcon,
   ListVideo,
+  Pencil,
   PlusCircle,
   Search,
   ShieldCheck,
   Trash2,
+  Upload,
   Users,
   X,
   XCircle,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addAdminCourseLesson,
   approveAdminCourse,
@@ -26,14 +31,19 @@ import {
   createAdminCourse,
   deleteAdminCourse,
   deleteAdminLesson,
+  deleteHeroSlide,
   fetchAdminAuditLogs,
   fetchAdminCourseDetails,
   fetchAdminCourses,
   fetchAdminUsers,
   fetchCourseCategories,
+  fetchHeroSlides,
   rejectAdminCourse,
+  updateAdminCourse,
   updateAdminUserRole,
   updateAdminUserStatus,
+  uploadHeroSlide,
+  uploadHeroSlidesBatch,
 } from "@/lib/api";
 
 export function AdminDashboardOverview() {
@@ -63,6 +73,187 @@ export function AdminDashboardOverview() {
   const [courseLessons, setCourseLessons] = useState([]);
   const [newLessonTitle, setNewLessonTitle] = useState("");
   const [newLessonUrl, setNewLessonUrl] = useState("");
+
+  // Edit Course modal state
+  const [editingCourse, setEditingCourse] = useState(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDesc, setEditDesc] = useState("");
+  const [editPrice, setEditPrice] = useState("0");
+  const [editCategoryId, setEditCategoryId] = useState("");
+  const [editDuration, setEditDuration] = useState("");
+
+  // Hero Slider state
+  const [heroSlides, setHeroSlides] = useState([]);
+  const [pendingSlides, setPendingSlides] = useState([]); // [{ id, file, previewUrl }]
+  const [sliderNotice, setSliderNotice] = useState({ type: "", text: "" });
+  const slideInputRef = useRef(null);
+
+  const loadHeroSlides = async () => {
+    try {
+      const res = await fetchHeroSlides();
+      setHeroSlides(Array.isArray(res?.items) ? res.items : []);
+    } catch {
+      setHeroSlides([]);
+    }
+  };
+
+  const compressSlideImage = (file) =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== "string") {
+          resolve({ file, previewUrl: URL.createObjectURL(file) });
+          return;
+        }
+        const img = new window.Image();
+        img.onload = () => {
+          const maxDim = 1200;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                resolve({ file, previewUrl: reader.result });
+                return;
+              }
+              const compressedFile = new File(
+                [blob],
+                `${file.name.replace(/\.[^.]+$/, "")}.jpg`,
+                { type: "image/jpeg" }
+              );
+              resolve({ file: compressedFile, previewUrl: canvas.toDataURL("image/jpeg", 0.78) });
+            },
+            "image/jpeg",
+            0.82
+          );
+        };
+        img.onerror = () => resolve({ file, previewUrl: reader.result });
+        img.src = reader.result;
+      };
+      reader.onerror = () => resolve({ file, previewUrl: URL.createObjectURL(file) });
+      reader.readAsDataURL(file);
+    });
+
+  const handleSelectSlides = async (event) => {
+    const selected = Array.from(event.target.files || []);
+    if (selected.length === 0) return;
+
+    const prepared = await Promise.all(
+      selected.map(async (file, idx) => {
+        const result = await compressSlideImage(file);
+        return {
+          id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          file: result.file,
+          previewUrl: result.previewUrl,
+        };
+      })
+    );
+    setPendingSlides((prev) => [...prev, ...prepared]);
+    if (slideInputRef.current) slideInputRef.current.value = "";
+  };
+
+  const handleRemovePendingSlide = (tempId) => {
+    setPendingSlides((prev) => prev.filter((item) => item.id !== tempId));
+  };
+
+  const handlePublishSlides = async () => {
+    if (pendingSlides.length === 0) return;
+    setBusyKey("upload-slide");
+    setSliderNotice({ type: "", text: "" });
+    try {
+      const files = pendingSlides.map((item) => item.file);
+      const res = await uploadHeroSlidesBatch(files);
+      setHeroSlides(Array.isArray(res?.items) ? res.items : []);
+      setPendingSlides([]);
+      const okMsg = `Successfully added ${files.length} image(s) to homepage slider!`;
+      setSliderNotice({ type: "success", text: okMsg });
+      showNotice("success", okMsg);
+    } catch (err) {
+      const errMsg = err.message || "Failed to publish slider images. Please check backend.";
+      setSliderNotice({ type: "error", text: errMsg });
+      showNotice("error", errMsg);
+    } finally {
+      setBusyKey("");
+    }
+  };
+
+  const handleOpenEditCourse = (course) => {
+    setEditingCourse(course);
+    setEditTitle(course.title || "");
+    setEditDesc(course.short_description || course.description || "");
+    setEditPrice(String(course.price_bdt ?? 0));
+    setEditCategoryId(course.category_id ? String(course.category_id) : "");
+    setEditDuration(course.duration_label || "");
+  };
+
+  const handleSaveEditCourse = async (event) => {
+    event.preventDefault();
+    if (!editingCourse || editTitle.trim().length < 3) {
+      showNotice("error", "Course title must be at least 3 characters.");
+      return;
+    }
+    setBusyKey("edit-course");
+    try {
+      await updateAdminCourse(editingCourse.id, {
+        title: editTitle.trim(),
+        short_description: editDesc.trim() || null,
+        description: editDesc.trim() || null,
+        price_bdt: Number(editPrice) || 0,
+        category_id: editCategoryId ? Number(editCategoryId) : undefined,
+        duration_label: editDuration.trim() || null,
+      });
+      setEditingCourse(null);
+      showNotice("success", "Course updated successfully!");
+      await loadAll();
+    } catch (err) {
+      showNotice("error", err.message || "Failed to update course.");
+    } finally {
+      setBusyKey("");
+    }
+  };
+
+  const handleUploadSlide = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setBusyKey("upload-slide");
+    try {
+      const res = await uploadHeroSlide(file);
+      setHeroSlides(Array.isArray(res?.items) ? res.items : []);
+      showNotice("success", "Slider image uploaded! It is now live on the homepage.");
+    } catch (err) {
+      showNotice("error", err.message || "Failed to upload slider image.");
+    } finally {
+      setBusyKey("");
+      if (slideInputRef.current) slideInputRef.current.value = "";
+    }
+  };
+
+  const handleDeleteSlide = async (slideId) => {
+    if (!window.confirm("Remove this image from homepage slider?")) return;
+    setBusyKey(`slide-${slideId}`);
+    try {
+      const res = await deleteHeroSlide(slideId);
+      setHeroSlides(Array.isArray(res?.items) ? res.items : []);
+      showNotice("success", "Slider image removed.");
+    } catch (err) {
+      showNotice("error", err.message || "Failed to remove slider image.");
+    } finally {
+      setBusyKey("");
+    }
+  };
 
   const showNotice = (type, text) => {
     setNotice({ type, text });
@@ -104,6 +295,7 @@ export function AdminDashboardOverview() {
 
   useEffect(() => {
     loadAll();
+    loadHeroSlides();
   }, []);
 
   const handleSearchLogs = async (event) => {
@@ -589,6 +781,14 @@ export function AdminDashboardOverview() {
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
+                            onClick={() => handleOpenEditCourse(course)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-primary font-label-sm text-label-sm font-semibold hover:bg-surface-container-high"
+                          >
+                            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleOpenLessons(course)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container-high"
                           >
@@ -796,15 +996,15 @@ export function AdminDashboardOverview() {
         {logs.length === 0 ? (
           <p className="text-on-surface-variant font-body-sm">No matching activity logs found.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-h-72 overflow-y-auto overflow-x-auto pr-1 rounded-lg border border-surface-container">
             <table className="w-full text-left border-collapse">
-              <thead>
+              <thead className="sticky top-0 bg-surface-container-lowest z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
                 <tr className="border-b border-surface-container text-on-surface-variant font-label-sm text-label-sm uppercase">
-                  <th className="py-2 pr-4">User</th>
+                  <th className="py-2 pl-2 pr-4">User</th>
                   <th className="py-2 pr-4">Action</th>
                   <th className="py-2 pr-4">IP Address</th>
                   <th className="py-2 pr-4">Device / Browser</th>
-                  <th className="py-2">Time</th>
+                  <th className="py-2 pr-2">Time</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-container">
@@ -935,6 +1135,257 @@ export function AdminDashboardOverview() {
                 ))
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Course Categories (Create & Delete) */}
+      <CategoryManager
+        mode="admin"
+        onCategoriesChange={(list) => {
+          setCategories(list);
+          if (!courseCategoryId && list.length > 0) setCourseCategoryId(String(list[0].id));
+        }}
+      />
+
+      {/* Homepage Hero Slider Manager */}
+      <UpcomingBatchManager mode="admin" />
+
+      <section className="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ImageIcon className="w-5 h-5 text-primary" aria-hidden="true" />
+            <div>
+              <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                Homepage Hero Slider
+              </h2>
+              <p className="font-caption text-caption text-on-surface-variant">
+                Upload images to show in the auto-sliding banner on the homepage.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={slideInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              multiple
+              onChange={handleSelectSlides}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => slideInputRef.current?.click()}
+              className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container text-on-surface font-label-sm font-semibold hover:bg-surface-container-high"
+            >
+              <PlusCircle className="w-4 h-4" aria-hidden="true" />
+              <span>{pendingSlides.length > 0 ? "Add More Images" : "Select Images"}</span>
+            </button>
+            {pendingSlides.length > 0 && (
+              <button
+                type="button"
+                disabled={busyKey === "upload-slide"}
+                onClick={handlePublishSlides}
+                className="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-label-sm font-semibold hover:bg-primary disabled:opacity-50"
+              >
+                <Upload className="w-4 h-4" aria-hidden="true" />
+                <span>
+                  {busyKey === "upload-slide"
+                    ? "Publishing..."
+                    : `Publish Slider (${pendingSlides.length})`}
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Inline Slider Notification */}
+        {sliderNotice.text && (
+          <div
+            className={`p-3.5 rounded-xl font-body-sm font-semibold flex items-center gap-2 ${
+              sliderNotice.type === "error"
+                ? "bg-error-container text-on-error-container"
+                : "bg-tertiary-fixed text-on-tertiary-fixed"
+            }`}
+          >
+            {sliderNotice.type === "error" ? (
+              <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>{sliderNotice.text}</span>
+          </div>
+        )}
+
+        {/* Queued / Selected Images Preview (Before Publish) */}
+        {pendingSlides.length > 0 && (
+          <div className="p-3.5 rounded-xl bg-secondary-fixed/30 flex flex-col gap-2.5">
+            <p className="font-label-sm font-semibold text-on-surface">
+              Selected Images Ready to Publish ({pendingSlides.length})
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {pendingSlides.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="relative rounded-xl overflow-hidden bg-surface-container-low aspect-[4/5] shadow-sm"
+                >
+                  <img
+                    src={item.previewUrl}
+                    alt={`Selected Slide ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary-container text-on-primary text-[11px] font-semibold">
+                    Draft #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePendingSlide(item.id)}
+                    aria-label="Remove selected image"
+                    className="absolute top-2 right-2 p-1 rounded-full bg-black/70 text-white hover:bg-error"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Currently Published Slides */}
+        <div className="flex flex-col gap-2">
+          {heroSlides.length > 0 && (
+            <p className="font-label-sm font-semibold text-on-surface-variant">
+              Published Live Slides ({heroSlides.length})
+            </p>
+          )}
+          {heroSlides.length === 0 ? (
+            <p className="font-body-sm text-on-surface-variant">
+              No custom slider images published yet. Select one or more images and click &ldquo;Publish Slider&rdquo;.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {heroSlides.map((slide, idx) => (
+                <div
+                  key={slide.id}
+                  className="relative rounded-xl overflow-hidden bg-surface-container-low aspect-[4/5] shadow-sm group"
+                >
+                  <img
+                    src={slide.url}
+                    alt={`Hero Slide ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-semibold">
+                    #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={busyKey === `slide-${slide.id}`}
+                    onClick={() => handleDeleteSlide(slide.id)}
+                    aria-label="Delete slider image"
+                    className="absolute top-2 right-2 p-1.5 rounded-full bg-error text-on-error shadow-md hover:opacity-90 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Edit Course Modal */}
+      {editingCourse && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest p-space-lg shadow-2xl flex flex-col gap-space-md">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                Edit Course
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingCourse(null)}
+                className="p-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEditCourse} className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <label className="font-label-sm font-semibold text-on-surface">Course Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/25"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="font-label-sm font-semibold text-on-surface">Description</label>
+                <textarea
+                  rows={3}
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/25 resize-none"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label className="font-label-sm font-semibold text-on-surface">Price (BDT)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/25"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="font-label-sm font-semibold text-on-surface">Category</label>
+                  <select
+                    value={editCategoryId}
+                    onChange={(e) => setEditCategoryId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/25"
+                  >
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="font-label-sm font-semibold text-on-surface">Duration</label>
+                <input
+                  type="text"
+                  value={editDuration}
+                  onChange={(e) => setEditDuration(e.target.value)}
+                  placeholder="e.g. 6 Weeks"
+                  className="w-full px-3 py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/25"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingCourse(null)}
+                  className="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-sm font-semibold hover:bg-surface-container-high"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busyKey === "edit-course"}
+                  className="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-sm font-semibold hover:bg-primary disabled:opacity-50"
+                >
+                  {busyKey === "edit-course" ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
