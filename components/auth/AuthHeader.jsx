@@ -87,28 +87,6 @@ export function AuthHeader() {
           </form>
 
           <div className="flex items-center gap-space-sm">
-            <Link
-              href="/login"
-              aria-current="page"
-              data-path="student-login"
-              className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
-            >
-              Student Login
-            </Link>
-            <a
-              href="#student-registration"
-              data-path="student-registration"
-              className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
-            >
-              Student Register
-            </a>
-            <a
-              href="#instructor-registration"
-              data-path="instructor-registration"
-              className="hidden md:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
-            >
-              Join as Mentor
-            </a>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -175,13 +153,20 @@ export function AuthHeader() {
               >
                 Student Login
               </Link>
-              <a
-                href="#instructor-registration"
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
+              >
+                Student Register
+              </Link>
+              <Link
+                href="/instructor-registration"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full text-center px-space-md py-2.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors"
               >
                 Join as Mentor
-              </a>
+              </Link>
             </div>
           </div>
         </div>

@@ -12,10 +12,13 @@ import {
   KeyRound,
   Loader2,
   LockKeyhole,
+  Mail,
   Shield,
   ShieldCheck,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { resetPassword } from "@/lib/api";
 
 const SPECIAL_CHAR_PATTERN = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/;
 
@@ -88,6 +91,9 @@ function evaluatePasswordRules(password) {
 }
 
 export function ResetPasswordCard() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -95,6 +101,21 @@ export function ResetPasswordCard() {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusNotice, setStatusNotice] = useState(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const qEmail = params.get("email");
+      if (qEmail) {
+        setEmail(qEmail);
+      } else {
+        const stored = localStorage.getItem("ss_reset_email");
+        if (stored) setEmail(stored);
+      }
+      const qCode = params.get("code");
+      if (qCode) setOtpCode(qCode);
+    }
+  }, []);
 
   const evaluation = useMemo(
     () => evaluatePasswordRules(newPassword),
@@ -109,6 +130,12 @@ export function ResetPasswordCard() {
     setStatusNotice(null);
 
     const nextErrors = {};
+    if (!email.trim()) {
+      nextErrors.email = "Email address is required.";
+    }
+    if (!otpCode.trim() || otpCode.trim().length !== 6) {
+      nextErrors.otpCode = "Please enter the 6-digit verification code.";
+    }
     if (!newPassword) {
       nextErrors.newPassword = "New password is required.";
     } else if (!evaluation.allMet) {
@@ -130,13 +157,30 @@ export function ResetPasswordCard() {
     setErrors({});
     setIsSubmitting(true);
 
-    // Client-side loading visual feedback only; no backend password update or redirect.
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    try {
+      await resetPassword(
+        email.trim().toLowerCase(),
+        otpCode.trim(),
+        newPassword,
+        confirmPassword
+      );
 
-    setIsSubmitting(false);
-    setStatusNotice(
-      "Password reset backend is not connected yet. Your new password passed all client-side security requirements and is ready for future API integration."
-    );
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("ss_reset_email");
+      }
+
+      setIsSubmitting(false);
+      setStatusNotice(
+        "Password has been reset successfully! Redirecting to login..."
+      );
+      setTimeout(() => {
+        router.push("/login?reset=true");
+      }, 1500);
+    } catch (err) {
+      setIsSubmitting(false);
+      setError(err.message || "Failed to reset password. Please check your verification code.");
+      setStatusNotice(err.message || "Failed to reset password.");
+    }
   };
 
   return (
@@ -166,6 +210,84 @@ export function ResetPasswordCard() {
         onSubmit={handleSubmit}
         className="mt-space-lg flex flex-col gap-space-md"
       >
+        {/* Email Address Field */}
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="reset-email"
+            className="font-label-md text-label-md text-on-surface font-medium"
+          >
+            Registered Email
+          </label>
+          <div className="relative flex items-center">
+            <Mail
+              aria-hidden="true"
+              className="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"
+            />
+            <input
+              id="reset-email"
+              name="email"
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+              }}
+              placeholder="e.g. name@shikhbeshobai.com"
+              className={`w-full pl-11 pr-4 py-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg shadow-sm placeholder:text-on-surface-variant/70 focus:outline-none transition-all duration-200 ${
+                errors.email
+                  ? "ring-2 ring-error/40"
+                  : "border border-brand-border/60 focus:ring-2 focus:ring-primary-container/20"
+              }`}
+            />
+          </div>
+          {errors.email && (
+            <p className="font-caption text-caption text-error flex items-center gap-1">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.email}</span>
+            </p>
+          )}
+        </div>
+
+        {/* 6-Digit OTP Code Field */}
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="reset-code"
+            className="font-label-md text-label-md text-on-surface font-medium"
+          >
+            6-Digit Verification Code
+          </label>
+          <div className="relative flex items-center">
+            <KeyRound
+              aria-hidden="true"
+              className="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"
+            />
+            <input
+              id="reset-code"
+              name="otpCode"
+              type="text"
+              maxLength={6}
+              value={otpCode}
+              onChange={(e) => {
+                const val = e.target.value.replace(/\D/g, "").slice(0, 6);
+                setOtpCode(val);
+                if (errors.otpCode) setErrors((prev) => ({ ...prev, otpCode: undefined }));
+              }}
+              placeholder="Enter 6-digit code sent to your email"
+              className={`w-full pl-11 pr-4 py-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg shadow-sm placeholder:text-on-surface-variant/70 focus:outline-none transition-all duration-200 font-mono tracking-wider ${
+                errors.otpCode
+                  ? "ring-2 ring-error/40"
+                  : "border border-brand-border/60 focus:ring-2 focus:ring-primary-container/20"
+              }`}
+            />
+          </div>
+          {errors.otpCode && (
+            <p className="font-caption text-caption text-error flex items-center gap-1">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.otpCode}</span>
+            </p>
+          )}
+        </div>
+
         {/* New Password Input Field */}
         <div className="flex flex-col gap-1.5">
           <label

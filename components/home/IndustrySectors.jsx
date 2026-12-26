@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Brain,
   ChevronRight,
@@ -46,22 +47,20 @@ export function IndustrySectors() {
               Explore Industry Sectors
             </h2>
           </div>
-          <a
-            href="#featured-courses"
-            data-path="/courses"
+          <Link
+            href="/courses"
             className="font-label-md text-label-md text-primary-container hover:text-primary font-semibold inline-flex items-center gap-1 transition-colors w-fit"
           >
             <span>View All 18 Specialized Tracks</span>
             <ChevronRight className="w-[18px] h-[18px]" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-space-md">
           {INDUSTRY_SECTORS.map((sector) => (
-            <a
+            <Link
               key={sector.id}
-              href={sector.href}
-              data-path={`/courses?category=${sector.id}`}
+              href={`/courses?category=${sector.id}`}
               className="group flex flex-col p-space-md bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1"
             >
               <div className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary transition-colors mb-space-md">
@@ -73,7 +72,7 @@ export function IndustrySectors() {
               <span className="font-body-sm text-body-sm text-on-surface-variant mt-1">
                 {sector.courseCount}
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </Container>

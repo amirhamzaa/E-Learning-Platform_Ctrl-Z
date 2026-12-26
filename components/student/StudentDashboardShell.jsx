@@ -23,8 +23,10 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { SITE_ASSETS } from "@/data/homepage";
 import { STUDENT_PROFILE, STUDENT_SIDEBAR_ITEMS } from "@/data/studentDashboard";
+import { getCurrentUser, logoutUser } from "@/lib/api";
 
 function renderSidebarIcon(icon) {
   const iconClass = "w-5 h-5 shrink-0";
@@ -63,8 +65,29 @@ function renderSidebarIcon(icon) {
 }
 
 export function StudentDashboardShell({ children }) {
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    const syncUser = () => {
+      const u = getCurrentUser();
+      if (u?.email) {
+        const localAvatar = localStorage.getItem(`ss_avatar_${u.email}`);
+        setCurrentUser(localAvatar ? { ...u, avatar_path: localAvatar } : u);
+      } else {
+        setCurrentUser(u);
+      }
+    };
+    syncUser();
+    window.addEventListener("ss-profile-updated", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("ss-profile-updated", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -75,6 +98,14 @@ export function StudentDashboardShell({ children }) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  const handleLogout = async () => {
+    await logoutUser();
+    router.push("/login");
+  };
+
+  const displayName = currentUser?.full_name || STUDENT_PROFILE.roleLabel;
+  const displayMeta = currentUser?.public_code || currentUser?.email || STUDENT_PROFILE.studentId;
 
   const renderSidebarContent = () => (
     <>
@@ -98,29 +129,6 @@ export function StudentDashboardShell({ children }) {
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
-        </div>
-
-        {/* Role Switcher */}
-        <div className="mb-space-md px-space-xs">
-          <div className="flex items-center justify-between p-space-xs bg-surface-container rounded-xl">
-            <span className="px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm">
-              Student
-            </span>
-            <a
-              href="#welcome-bar"
-              data-path="instructor-dashboard"
-              className="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors"
-            >
-              Instructor
-            </a>
-            <a
-              href="#welcome-bar"
-              data-path="admin-portal"
-              className="px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors"
-            >
-              Admin
-            </a>
-          </div>
         </div>
 
         {/* Navigation Links */}
@@ -163,14 +171,14 @@ export function StudentDashboardShell({ children }) {
 
       {/* Bottom Logout Action */}
       <div className="p-space-md">
-        <Link
-          href="/login"
-          data-path="login"
-          className="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
         >
           <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>Logout</span>
-        </Link>
+        </button>
       </div>
     </>
   );
@@ -227,52 +235,24 @@ export function StudentDashboardShell({ children }) {
           </div>
 
           <div className="flex items-center gap-space-sm sm:gap-space-md shrink-0">
-            <a
-              href="#live-room"
-              data-path="live-classes"
-              className="hidden sm:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm"
-            >
-              <span
-                aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full bg-tertiary inline-block"
-              />
-              <span>Live Session</span>
-            </a>
-
-            <a
-              href="#announcements"
-              aria-label="View notifications"
-              data-path="notifications"
-              className="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
-            >
-              <Bell className="w-[22px] h-[22px]" aria-hidden="true" />
-              <span
-                aria-hidden="true"
-                className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary-container"
-              />
-            </a>
-
-            <a
-              href="#welcome-bar"
-              data-path="profile-settings"
+            <Link
+              href="/profile-settings"
               className="flex items-center gap-space-xs"
             >
-              <Image
-                src={STUDENT_PROFILE.avatar}
-                alt="Profile"
-                width={32}
-                height={32}
+              <img
+                src={currentUser?.avatar_path || STUDENT_PROFILE.avatar}
+                alt={displayName}
                 className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20 shrink-0"
               />
               <div className="hidden md:flex flex-col text-left">
                 <span className="font-label-md text-label-md text-on-surface font-semibold leading-tight">
-                  {STUDENT_PROFILE.roleLabel}
+                  {displayName}
                 </span>
                 <span className="font-caption text-caption text-secondary font-medium">
-                  {STUDENT_PROFILE.studentId}
+                  {displayMeta}
                 </span>
               </div>
-            </a>
+            </Link>
           </div>
         </header>
 

@@ -1,3 +1,4 @@
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     unoptimized: false,
@@ -5,8 +6,12 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/:path*",
-        destination: "http://127.0.0.1:8000/api/:path*",
+        source: "/api/v1/:path*",
+        destination: "http://127.0.0.1:8000/api/v1/:path*",
+      },
+      {
+        source: "/uploads/:path*",
+        destination: "http://127.0.0.1:8000/uploads/:path*",
       },
     ];
   },

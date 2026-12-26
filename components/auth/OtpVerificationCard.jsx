@@ -12,7 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { resendOtp, verifyOtp } from "@/lib/auth";
+import { resendVerificationCode, verifyEmailCode } from "@/lib/api";
 
 const OTP_LENGTH = 6;
 const INITIAL_EXPIRY_SECONDS = 165; // 02:45
@@ -27,10 +27,7 @@ function formatTimer(totalSeconds) {
 
 export function OtpVerificationCard() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const emailParam = searchParams.get("email") || "";
-
-  const [email, setEmail] = useState(emailParam || "your registered email");
+  const [email, setEmail] = useState("");
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""));
   const [activeIndex, setActiveIndex] = useState(0);
   const [expirySeconds, setExpirySeconds] = useState(INITIAL_EXPIRY_SECONDS);
@@ -38,13 +35,25 @@ export function OtpVerificationCard() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusNotice, setStatusNotice] = useState(null);
+  const [devOtp, setDevOtp] = useState("");
   const inputRefs = useRef([]);
 
   useEffect(() => {
-    if (emailParam) {
-      setEmail(emailParam);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const qEmail = params.get("email");
+      if (qEmail) {
+        setEmail(qEmail);
+      } else {
+        const stored = localStorage.getItem("ss_pending_email");
+        if (stored) setEmail(stored);
+      }
+      const storedDevOtp = localStorage.getItem("ss_dev_otp");
+      if (storedDevOtp) {
+        setDevOtp(storedDevOtp);
+      }
     }
-  }, [emailParam]);
+  }, []);
 
   useEffect(() => {
     if (expirySeconds <= 0) return undefined;
@@ -131,28 +140,31 @@ export function OtpVerificationCard() {
 
   const handleResend = async () => {
     if (resendSeconds > 0) return;
+    if (!email) {
+      setError("Email address is required to resend verification code.");
+      return;
+    }
     setError("");
-    setStatusNotice(null);
-
     try {
-      await resendOtp({
-        email: email.trim().toLowerCase(),
-        purpose: "email_verification",
-      });
-      setExpirySeconds(600); // 10 minutes validity
+      await resendVerificationCode(email);
+      setExpirySeconds(INITIAL_EXPIRY_SECONDS);
       setResendSeconds(INITIAL_RESEND_SECONDS);
-      setStatusNotice({
-        type: "success",
-        message: `A new 6-digit verification code has been dispatched to ${email}.`,
-      });
+      setStatusNotice(
+        `A fresh 6-digit verification code has been dispatched to ${email}.`
+      );
     } catch (err) {
-      setError(err.message || "Failed to resend code.");
+      setError(err.message || "Failed to resend verification code.");
     }
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setStatusNotice(null);
+
+    if (!email) {
+      setError("Email address is missing. Please register first or specify your email.");
+      return;
+    }
 
     if (expirySeconds <= 0) {
       setError("This verification code has expired. Please request a new code.");
@@ -172,28 +184,19 @@ export function OtpVerificationCard() {
 
     try {
       const code = digits.join("");
-      await verifyOtp({
-        email: email.trim().toLowerCase(),
-        otp_code: code,
-        purpose: "email_verification",
-      });
-
-      setStatusNotice({
-        type: "success",
-        message: "Email verified successfully! Redirecting to student dashboard...",
-      });
-
-      setTimeout(() => {
-        router.push("/student/dashboard");
-      }, 1000);
-    } catch (err) {
-      setError(err.message || "Failed to verify code. Please check and try again.");
-      setStatusNotice({
-        type: "error",
-        message: err.message || "Verification failed.",
-      });
-    } finally {
+      await verifyEmailCode(email, code);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("ss_pending_email");
+        localStorage.removeItem("ss_dev_otp");
+      }
       setIsSubmitting(false);
+      setStatusNotice("Email verified successfully! Redirecting to login...");
+      setTimeout(() => {
+        router.push("/login?verified=true");
+      }, 1200);
+    } catch (err) {
+      setIsSubmitting(false);
+      setError(err.message || "Invalid or expired verification code.");
     }
   };
 
@@ -212,11 +215,29 @@ export function OtpVerificationCard() {
         </h1>
         <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
           We have dispatched a 6-digit one-time password to{" "}
-          <span className="font-label-md text-on-surface font-semibold break-all text-primary">
-            {email}
+          <span className="font-label-md text-on-surface font-semibold break-all">
+            {email || "your registered email"}
           </span>
           .
         </p>
+        {devOtp && (
+          <div className="mt-3 p-2 rounded-lg bg-surface-container border border-brand-border/60 flex items-center justify-center gap-2">
+            <span className="font-label-sm text-label-sm text-on-surface-variant">Dev OTP:</span>
+            <span className="font-mono font-bold text-primary tracking-widest">{devOtp}</span>
+            <button
+              type="button"
+              onClick={() => {
+                const arr = devOtp.split("").slice(0, 6);
+                setDigits(arr);
+                setActiveIndex(5);
+                inputRefs.current[5]?.focus();
+              }}
+              className="text-xs px-2 py-0.5 rounded bg-primary-container text-on-primary font-semibold hover:bg-primary transition-colors ml-1"
+            >
+              Fill Code
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Live Countdown Timer Strip */}

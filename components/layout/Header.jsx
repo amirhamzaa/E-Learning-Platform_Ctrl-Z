@@ -2,13 +2,37 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Search, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NAV_LINKS, SITE_ASSETS } from "@/data/homepage";
+import { getCurrentUser } from "@/lib/api";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    const syncUser = () => {
+      const u = getCurrentUser();
+      if (u?.email) {
+        const localAvatar = localStorage.getItem(`ss_avatar_${u.email}`);
+        const rawAvatar = localAvatar || u.avatar_path || null;
+        const cleanAvatar =
+          rawAvatar && !rawAvatar.includes("header-avatar.jpg") ? rawAvatar : null;
+        setCurrentUser({ ...u, avatar_path: cleanAvatar });
+      } else {
+        setCurrentUser(u);
+      }
+    };
+    syncUser();
+    window.addEventListener("ss-profile-updated", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("ss-profile-updated", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -23,10 +47,18 @@ export function Header() {
   const handleSearchSubmit = (event) => {
     event.preventDefault();
     setMobileMenuOpen(false);
-    const coursesSection = document.getElementById("featured-courses");
-    if (coursesSection) {
-      coursesSection.scrollIntoView({ behavior: "smooth" });
+    if (searchValue.trim()) {
+      window.location.href = `/courses?search=${encodeURIComponent(searchValue.trim())}`;
+    } else {
+      window.location.href = "/courses";
     }
+  };
+
+  const getDashboardHref = () => {
+    if (!currentUser) return "/student/dashboard";
+    if (currentUser.role === "admin") return "/admin/dashboard";
+    if (currentUser.role === "instructor") return "/instructor/dashboard";
+    return "/student/dashboard";
   };
 
   return (
@@ -37,7 +69,6 @@ export function Header() {
             href="/"
             aria-label="Shikhbe Shobai Home"
             className="flex items-center gap-space-sm"
-            data-path="home"
           >
             <Image
               src={SITE_ASSETS.logo}
@@ -55,14 +86,13 @@ export function Header() {
           className="hidden xl:flex items-center gap-space-xs"
         >
           {NAV_LINKS.map((item) => (
-            <a
+            <Link
               key={item.label}
               href={item.href}
-              data-path={item.plannedRoute}
               className="px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -87,29 +117,40 @@ export function Header() {
           </form>
 
           <div className="flex items-center gap-space-sm">
-            <Link
-              href="/login"
-              data-path="/login"
-              className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              data-path="/register"
-              className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
-            >
-              Register
-            </Link>
-            <Link href="/student/dashboard" aria-label="Student Dashboard">
-              <Image
-                src={SITE_ASSETS.headerAvatar}
-                alt="Profile"
-                width={32}
-                height={32}
-                className="hidden sm:block w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-high ml-space-xs cursor-pointer hover:opacity-90"
-              />
-            </Link>
+            {currentUser ? (
+              <Link
+                href={getDashboardHref()}
+                className="inline-flex items-center gap-2 px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
+              >
+                <span>Dashboard</span>
+                {currentUser.avatar_path ? (
+                  <img
+                    src={currentUser.avatar_path}
+                    alt={currentUser.full_name || "User Profile"}
+                    className="w-6 h-6 rounded-full object-cover ring-1 ring-white/50"
+                  />
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                    <User className="w-3.5 h-3.5 text-on-primary" aria-hidden="true" />
+                  </span>
+                )}
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex px-space-md py-space-sm rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="px-3.5 sm:px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
+                >
+                  Register
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -156,35 +197,44 @@ export function Header() {
 
             <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => (
-                <a
+                <Link
                   key={item.label}
                   href={item.href}
-                  data-path={item.plannedRoute}
                   onClick={() => setMobileMenuOpen(false)}
                   className="px-space-md py-2.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
             </nav>
 
             <div className="flex sm:hidden items-center gap-space-sm pt-space-sm border-t border-brand-border">
-              <Link
-                href="/login"
-                data-path="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                data-path="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
-              >
-                Register
-              </Link>
+              {currentUser ? (
+                <Link
+                  href={getDashboardHref()}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm"
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 text-center px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

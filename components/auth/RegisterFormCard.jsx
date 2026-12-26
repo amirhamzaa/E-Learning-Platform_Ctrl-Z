@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -19,7 +18,8 @@ import {
   User,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { registerUser } from "@/lib/auth";
+import { useRouter } from "next/navigation";
+import { registerStudent } from "@/lib/api";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BD_MOBILE_PATTERN = /^1[3-9]\d{8}$/;
@@ -113,8 +113,16 @@ function validateRegistrationForm(values) {
 
   if (!values.password) {
     errors.password = "Secure password is required.";
-  } else if (values.password.length < 12) {
-    errors.password = "Password must be at least 12 characters long.";
+  } else if (values.password.length < 8) {
+    errors.password = "Password must be at least 8 characters long.";
+  } else if (!/[A-Z]/.test(values.password)) {
+    errors.password = "Password must contain at least one uppercase letter (A-Z).";
+  } else if (!/[a-z]/.test(values.password)) {
+    errors.password = "Password must contain at least one lowercase letter (a-z).";
+  } else if (!/\d/.test(values.password)) {
+    errors.password = "Password must contain at least one number (0-9).";
+  } else if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(values.password)) {
+    errors.password = "Password must contain at least one special symbol (!@#$%^&*...).";
   }
 
   if (!values.confirmPassword) {
@@ -186,28 +194,28 @@ export function RegisterFormCard() {
     setIsSubmitting(true);
 
     try {
-      await registerUser({
+      const regResult = await registerStudent({
         full_name: fullName.trim(),
         email: email.trim().toLowerCase(),
+        phone: phone.trim() ? `+880${normalizeBdPhone(phone)}` : null,
         password,
         confirm_password: confirmPassword,
+        terms_consent: termsConsent,
       });
 
-      setStatusNotice({
-        type: "success",
-        message: "Account created! A 6-digit verification code has been sent to your email. Redirecting...",
-      });
+      if (typeof window !== "undefined") {
+        localStorage.setItem("ss_pending_email", email.trim().toLowerCase());
+        if (regResult?.detail?.dev_code) {
+          localStorage.setItem("ss_dev_otp", regResult.detail.dev_code);
+        }
+      }
 
-      setTimeout(() => {
-        router.push(`/otp-verification?email=${encodeURIComponent(email.trim().toLowerCase())}`);
-      }, 1000);
-    } catch (err) {
-      setStatusNotice({
-        type: "error",
-        message: err.message || "Failed to register. Please check your details and try again.",
-      });
-    } finally {
       setIsSubmitting(false);
+      router.push(`/otp-verification?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+    } catch (err) {
+      setIsSubmitting(false);
+      const msg = err.message || "Failed to create account. Please check your information.";
+      setStatusNotice(msg);
     }
   };
 

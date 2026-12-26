@@ -12,7 +12,14 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.core.config import settings
 from app.core.security import create_access_token, get_password_hash, verify_password
 from app.database.sql import User
-from app.schemas.auth import TokenResponse, UserLogin, UserRegister, UserResponse
+from app.schemas.auth import (
+    ChangePasswordRequest,
+    TokenResponse,
+    UserLogin,
+    UserProfileUpdate,
+    UserRegister,
+    UserResponse,
+)
 
 
 async def register_new_user(session: AsyncSession, payload: UserRegister) -> UserResponse:
@@ -92,3 +99,54 @@ async def get_user_by_id(session: AsyncSession, user_id: str) -> UserResponse:
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive.")
     return UserResponse.from_orm(user)
+
+
+async def update_user_profile(
+    session: AsyncSession, user_id: str, payload: UserProfileUpdate
+) -> UserResponse:
+    """Update authenticated user's profile fields."""
+    try:
+        uid = int(user_id)
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+
+    user = (await session.exec(select(User).where(User.id == uid))).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+
+    updates = payload.model_dump(exclude_unset=True)
+    for field, value in updates.items():
+        if isinstance(value, str):
+            value = value.strip()
+        setattr(user, field, value)
+
+    user.updated_at = datetime.now(timezone.utc)
+    session.add(user)
+    await session.commit()
+    await session.refresh(user)
+    return UserResponse.from_orm(user)
+
+
+async def change_user_password(
+    session: AsyncSession, user_id: str, payload: ChangePasswordRequest
+) -> None:
+    """Verify current password and update to a new hashed password."""
+    try:
+        uid = int(user_id)
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+
+    user = (await session.exec(select(User).where(User.id == uid))).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+
+    if not verify_password(payload.current_password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+
+    user.hashed_password = get_password_hash(payload.new_password)
+    user.updated_at = datetime.now(timezone.utc)
+    session.add(user)
+    await session.commit()

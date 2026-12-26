@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { VideoLearningView } from "@/components/learning/VideoLearningView";
 
 export const metadata = {
@@ -7,5 +8,9 @@ export const metadata = {
 };
 
 export default function VideoLearningPage() {
-  return <VideoLearningView />;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+      <VideoLearningView />
+    </Suspense>
+  );
 }

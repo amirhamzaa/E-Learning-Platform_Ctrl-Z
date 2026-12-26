@@ -1,3 +1,1 @@
-"""
-Shikhbe Shobai LMS - Authentication Backend Package
-"""
+"""Shikhbe Shobai LMS FastAPI backend package."""

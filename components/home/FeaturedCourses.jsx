@@ -1,18 +1,72 @@
 "use client";
 
 import Image from "next/image";
-import { Clock, Star } from "lucide-react";
-import { useState } from "react";
-import { COURSE_TRACK_FILTERS, FEATURED_COURSES } from "@/data/homepage";
+import Link from "next/link";
+import { Clock, Star, User } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { COURSE_TRACK_FILTERS } from "@/data/homepage";
 import { Container } from "@/components/ui/Container";
+import { fetchCourses } from "@/lib/api";
 
 export function FeaturedCourses() {
   const [activeTrack, setActiveTrack] = useState("All Tracks");
+  const [liveCourses, setLiveCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchCourses()
+      .then((res) => {
+        const list = Array.isArray(res?.items)
+          ? res.items
+          : Array.isArray(res)
+          ? res
+          : [];
+        setLiveCourses(list);
+      })
+      .catch(() => setLiveCourses([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const combinedCourses = useMemo(
+    () =>
+      liveCourses.map((c) => ({
+        id: `live-${c.id}`,
+        courseId: c.id,
+        slug: c.slug,
+        track: c.category_name || "All Tracks",
+        thumbnail: c.thumbnail_path || "/images/catalog-1.jpg",
+        thumbnailAlt: c.title,
+        badges: [{ label: c.category_name || "Course", variant: "primary" }],
+        duration: c.duration_label || "Self-paced",
+        title: c.title,
+        instructorAvatar: c.instructor_avatar || null,
+        instructorAvatarAlt: (c.instructor_names && c.instructor_names[0]) || "Instructor",
+        instructorName: (c.instructor_names && c.instructor_names[0]) || "Shikhbe Shobai Instructor",
+        rating: "5.0",
+        reviewsCount: "Live",
+        originalPrice: c.discount_price_bdt
+          ? `৳ ${Number(c.discount_price_bdt).toLocaleString()}`
+          : "",
+        price:
+          Number(c.price_bdt) === 0
+            ? "Free"
+            : `৳ ${Number(c.price_bdt).toLocaleString()}`,
+        href: `/course-details?slug=${c.slug}`,
+        ctaLabel: "Enroll Now",
+      })),
+    [liveCourses]
+  );
 
   const filteredCourses =
     activeTrack === "All Tracks"
-      ? FEATURED_COURSES
-      : FEATURED_COURSES.filter((course) => course.track === activeTrack);
+      ? combinedCourses
+      : combinedCourses.filter(
+          (course) =>
+            course.track === activeTrack ||
+            (course.track &&
+              activeTrack &&
+              course.track.toLowerCase().includes(activeTrack.toLowerCase().split(" ")[0]))
+        );
 
   return (
     <section
@@ -98,23 +152,27 @@ export function FeaturedCourses() {
                   </div>
 
                   <h3 className="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-bold line-clamp-2">
-                    <a
-                      href="#upcoming-batches"
-                      data-path={`/courses/${course.slug}`}
+                    <Link
+                      href={`/course-details?slug=${course.slug}`}
                     >
                       {course.title}
-                    </a>
+                    </Link>
                   </h3>
 
                   {/* Instructor info */}
                   <div className="flex items-center gap-2 mt-1">
-                    <Image
-                      src={course.instructorAvatar}
-                      alt={course.instructorAvatarAlt}
-                      width={28}
-                      height={28}
-                      className="w-7 h-7 rounded-full object-cover shrink-0"
-                    />
+                    {course.instructorAvatar &&
+                    !course.instructorAvatar.includes("header-avatar.jpg") ? (
+                      <img
+                        src={course.instructorAvatar}
+                        alt={course.instructorAvatarAlt}
+                        className="w-7 h-7 rounded-full object-cover shrink-0"
+                      />
+                    ) : (
+                      <span className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+                        <User className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    )}
                     <span className="font-body-sm text-body-sm text-on-surface-variant font-medium">
                       {course.instructorName}
                     </span>
@@ -144,13 +202,12 @@ export function FeaturedCourses() {
                       {course.price}
                     </span>
                   </div>
-                  <a
-                    href="#upcoming-batches"
-                    data-path={`/courses/${course.slug}`}
+                  <Link
+                    href={`/course-details?slug=${course.slug}`}
                     className="px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm"
                   >
                     Enroll Now
-                  </a>
+                  </Link>
                 </div>
               </div>
             </article>

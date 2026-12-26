@@ -16,11 +16,11 @@ import {
   Lock,
   Shield,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
+import { useRouter } from "next/navigation";
+import { loginUser } from "@/lib/api";
 import { LOGIN_TRUST_INDICATORS } from "@/data/auth";
 import { SITE_ASSETS } from "@/data/homepage";
-import { loginUser } from "@/lib/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STUDENT_ID_PATTERN = /^SS-\d{4,8}$/i;
@@ -88,27 +88,33 @@ export function LoginFormCard() {
     setIsSubmitting(true);
 
     try {
-      const response = await loginUser({
-        email: identifier.trim().toLowerCase(),
-        password,
-      });
-
-      const user = response.data?.user;
-      setStatusNotice({
-        type: "success",
-        message: `Welcome back, ${user?.full_name || "Learner"}! Redirecting to student dashboard...`,
-      });
-
-      setTimeout(() => {
-        router.push("/student/dashboard");
-      }, 800);
-    } catch (err) {
-      setStatusNotice({
-        type: "error",
-        message: err.message || "Failed to sign in. Please verify your credentials.",
-      });
-    } finally {
+      const response = await loginUser(identifier.trim(), password);
       setIsSubmitting(false);
+      const searchParams = new URLSearchParams(window.location.search);
+      const redirectUrl = searchParams.get("redirect");
+      if (redirectUrl) {
+        router.push(redirectUrl);
+        return;
+      }
+
+      const role = response.user?.role;
+      if (role === "admin") {
+        router.push("/admin/dashboard");
+      } else if (role === "instructor") {
+        router.push("/instructor/dashboard");
+      } else {
+        router.push("/student/dashboard");
+      }
+    } catch (err) {
+      setIsSubmitting(false);
+      const msg = err.message || "Failed to sign in. Please verify your credentials.";
+      if (msg.toLowerCase().includes("not verified")) {
+        setStatusNotice(
+          `${msg} You can verify your 6-digit code at the OTP Verification page.`
+        );
+      } else {
+        setStatusNotice(msg);
+      }
     }
   };
 
@@ -151,8 +157,8 @@ export function LoginFormCard() {
           </p>
         </div>
 
-        {/* Social Single Sign-On Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm mb-space-md">
+        {/* Social Single Sign-On Button */}
+        <div className="grid grid-cols-1 gap-space-sm mb-space-md">
           {/* Google SSO */}
           <button
             type="button"
@@ -183,29 +189,6 @@ export function LoginFormCard() {
             </svg>
             <span className="font-label-md text-label-md text-on-surface font-semibold group-hover:text-primary transition-colors truncate">
               Continue with Google
-            </span>
-          </button>
-
-          {/* GitHub SSO */}
-          <button
-            type="button"
-            onClick={() => handleSocialClick("GitHub")}
-            className="group flex items-center justify-center gap-space-sm px-space-md py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all shadow-sm active:scale-[0.99] text-left"
-          >
-            <svg
-              aria-hidden="true"
-              className="w-5 h-5 flex-shrink-0 text-on-surface"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                clipRule="evenodd"
-                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                fillRule="evenodd"
-              />
-            </svg>
-            <span className="font-label-md text-label-md text-on-surface font-semibold group-hover:text-primary transition-colors truncate">
-              Continue with GitHub
             </span>
           </button>
         </div>
@@ -292,7 +275,6 @@ export function LoginFormCard() {
               </label>
               <Link
                 href="/forgot-password"
-                data-path="forgot-password"
                 className="font-label-sm text-label-sm font-semibold text-primary hover:text-secondary transition-colors"
               >
                 Forgot Password?
@@ -444,7 +426,6 @@ export function LoginFormCard() {
             Don&apos;t have an enrolled profile yet?{" "}
             <Link
               href="/register"
-              data-path="student-registration"
               className="font-semibold text-primary hover:text-secondary underline decoration-primary/40 underline-offset-4 transition-colors"
             >
               Register as Student
@@ -457,7 +438,6 @@ export function LoginFormCard() {
             Applying to teach?{" "}
             <Link
               href="/instructor-registration"
-              data-path="instructor-registration"
               className="text-tertiary hover:text-tertiary-container font-semibold transition-colors"
             >
               Apply as Instructor

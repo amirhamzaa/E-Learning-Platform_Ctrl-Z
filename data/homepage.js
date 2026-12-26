@@ -5,19 +5,19 @@ export const SITE_ASSETS = {
 };
 
 export const NAV_LINKS = [
-  { label: "Courses", href: "#featured-courses", plannedRoute: "/courses" },
+  { label: "Courses", href: "/courses", plannedRoute: "/courses" },
   {
     label: "Upcoming Courses",
-    href: "#upcoming-batches",
-    plannedRoute: "/upcoming-courses",
+    href: "/courses#batches",
+    plannedRoute: "/courses",
   },
-  { label: "Blog", href: "#latest-articles", plannedRoute: "/blog" },
+  { label: "Blog", href: "/blog", plannedRoute: "/blog" },
   {
     label: "About Us",
-    href: "#career-transformation",
+    href: "/#career-transformation",
     plannedRoute: "/about-us",
   },
-  { label: "Contact", href: "#footer-contact", plannedRoute: "/contact" },
+  { label: "Contact", href: "/#footer-contact", plannedRoute: "/contact" },
 ];
 
 export const HERO_POPULAR_TAGS = [
@@ -406,20 +406,20 @@ export const LATEST_ARTICLES = [
 ];
 
 export const FOOTER_PLATFORM_LINKS = [
-  { label: "All Courses", href: "#featured-courses", plannedRoute: "/courses" },
+  { label: "All Courses", href: "/courses", plannedRoute: "/courses" },
   {
     label: "Upcoming Batches",
-    href: "#upcoming-batches",
-    plannedRoute: "/upcoming-courses",
+    href: "/courses#batches",
+    plannedRoute: "/courses",
   },
   {
     label: "Student Portal",
-    href: "#newsletter",
+    href: "/student/dashboard",
     plannedRoute: "/student/dashboard",
   },
   {
     label: "Mentor Program",
-    href: "#instructors",
+    href: "/instructor/dashboard",
     plannedRoute: "/instructor/dashboard",
   },
 ];
@@ -427,19 +427,19 @@ export const FOOTER_PLATFORM_LINKS = [
 export const FOOTER_INSTITUTION_LINKS = [
   {
     label: "About Us",
-    href: "#career-transformation",
+    href: "/#career-transformation",
     plannedRoute: "/about-us",
   },
-  { label: "Academic Journal", href: "#latest-articles", plannedRoute: "/blog" },
+  { label: "Academic Journal", href: "/blog/details", plannedRoute: "/blog" },
   {
     label: "Campus & Contact",
     href: "#footer-contact",
     plannedRoute: "/contact",
   },
   {
-    label: "Terms & Trust",
-    href: "#footer-legal",
-    plannedRoute: "/terms-of-service",
+    label: "Admin Portal",
+    href: "/admin/dashboard",
+    plannedRoute: "/admin/dashboard",
   },
 ];
 

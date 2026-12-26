@@ -12,17 +12,24 @@ from app.core.config import settings
 from app.database.sql import get_async_session
 from app.dependencies.auth import get_current_user
 from app.schemas.auth import (
+    ChangePasswordRequest,
     OtpVerificationResponse,
     ResendOtpRequest,
     SendOtpRequest,
     StandardResponse,
     TokenResponse,
     UserLogin,
+    UserProfileUpdate,
     UserRegister,
     UserResponse,
     VerifyOtpRequest,
 )
-from app.services.auth_service import authenticate_user, register_new_user
+from app.services.auth_service import (
+    authenticate_user,
+    change_user_password,
+    register_new_user,
+    update_user_profile,
+)
 from app.services.otp_service import create_and_send_otp, verify_otp
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -172,4 +179,41 @@ async def get_me(
         success=True,
         message="Current user profile retrieved successfully.",
         data=current_user,
+    )
+
+
+@router.put(
+    "/me",
+    status_code=status.HTTP_200_OK,
+    response_model=StandardResponse[UserResponse],
+    summary="Update current authenticated user profile",
+)
+async def update_me(
+    payload: UserProfileUpdate,
+    current_user: UserResponse = Depends(get_current_user),
+    db: AsyncSession = Depends(get_async_session),
+):
+    updated_user = await update_user_profile(db, user_id=current_user.id, payload=payload)
+    return StandardResponse[UserResponse](
+        success=True,
+        message="Profile updated successfully.",
+        data=updated_user,
+    )
+
+
+@router.post(
+    "/change-password",
+    status_code=status.HTTP_200_OK,
+    summary="Change authenticated user's password",
+)
+async def change_password_endpoint(
+    payload: ChangePasswordRequest,
+    current_user: UserResponse = Depends(get_current_user),
+    db: AsyncSession = Depends(get_async_session),
+):
+    await change_user_password(db, user_id=current_user.id, payload=payload)
+    return StandardResponse[dict](
+        success=True,
+        message="Password updated successfully.",
+        data=None,
     )

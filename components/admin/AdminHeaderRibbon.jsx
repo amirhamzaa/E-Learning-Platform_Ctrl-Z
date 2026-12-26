@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { BadgeCheck, ChevronRight, Download, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -57,18 +58,13 @@ export function AdminHeaderRibbon() {
             <span>Export Report</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() =>
-              setActionNotice(
-                "Course creation flow will be connected once the backend API is integrated."
-              )
-            }
+          <Link
+            href="/admin/courses"
             className="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary shadow-sm transition-all font-label-md text-label-md"
           >
             <Plus className="w-[18px] h-[18px]" aria-hidden="true" />
             <span>Add New Course</span>
-          </button>
+          </Link>
         </div>
       </div>
 

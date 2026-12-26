@@ -39,14 +39,13 @@ export function Footer() {
               Platform
             </span>
             {FOOTER_PLATFORM_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
-                data-path={link.plannedRoute}
                 className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
 
@@ -55,14 +54,13 @@ export function Footer() {
               Institution
             </span>
             {FOOTER_INSTITUTION_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
-                data-path={link.plannedRoute}
                 className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
 

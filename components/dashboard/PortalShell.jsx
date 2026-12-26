@@ -23,29 +23,27 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { SITE_ASSETS } from "@/data/homepage";
+import { getCurrentUser, logoutUser } from "@/lib/api";
 
-const PORTAL_NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: "dashboard", href: "/student/dashboard" },
-  { id: "my-courses", label: "My Courses", icon: "school", href: "/video-learning" },
-  { id: "browse-courses", label: "Browse Courses", icon: "explore", href: "/courses" },
-  { id: "live-classes", label: "Live Classes", icon: "videocam", href: "/live-class" },
-  {
-    id: "class-recordings",
-    label: "Class Recordings",
-    icon: "play_lesson",
-    href: "/class-recordings",
-  },
-  { id: "my-attendance", label: "My Attendance", icon: "attendance", href: "/student/dashboard#upcoming-live" },
-  { id: "my-progress", label: "My Progress", icon: "trending", href: "/student/dashboard#kpi-grid" },
-  { id: "assignments", label: "Assignments", icon: "assignment", href: "/student/dashboard#pending-tasks" },
-  { id: "quizzes-and-exams", label: "Quizzes & Exams", icon: "quiz", href: "/video-learning" },
-  { id: "certificates", label: "Certificates", icon: "certificate", href: "/student/dashboard#kpi-grid" },
-  { id: "wishlist", label: "Wishlist", icon: "wishlist", href: "/courses" },
-  { id: "payments-and-orders", label: "Payments & Orders", icon: "payments", href: "/profile-settings" },
-  { id: "notifications", label: "Notifications", icon: "notifications", href: "/student/dashboard#announcements" },
-  { id: "profile-settings", label: "Profile Settings", icon: "settings", href: "/profile-settings" },
-];
+const ROLE_NAV_ITEMS = {
+  student: [
+    { id: "overview", label: "Student Dashboard", icon: "dashboard", href: "/student/dashboard" },
+    { id: "courses", label: "Courses", icon: "explore", href: "/student/courses" },
+    { id: "profile-settings", label: "Student Profile", icon: "settings", href: "/profile-settings" },
+  ],
+  instructor: [
+    { id: "overview", label: "Instructor Dashboard", icon: "dashboard", href: "/instructor/dashboard" },
+    { id: "courses", label: "Courses", icon: "explore", href: "/courses" },
+    { id: "profile-settings", label: "Profile", icon: "settings", href: "/profile-settings" },
+  ],
+  admin: [
+    { id: "overview", label: "Overview", icon: "dashboard", href: "/admin/dashboard" },
+    { id: "courses", label: "Courses", icon: "explore", href: "/courses" },
+    { id: "profile-settings", label: "Profile", icon: "settings", href: "/profile-settings" },
+  ],
+};
 
 function renderPortalIcon(icon) {
   const iconClass = "w-5 h-5 shrink-0";
@@ -92,8 +90,29 @@ export function PortalShell({
   userAvatar = "/images/header-avatar.jpg",
   flushMain = false,
 }) {
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    const syncUser = () => {
+      const u = getCurrentUser();
+      if (u?.email) {
+        const localAvatar = localStorage.getItem(`ss_avatar_${u.email}`);
+        setCurrentUser(localAvatar ? { ...u, avatar_path: localAvatar } : u);
+      } else {
+        setCurrentUser(u);
+      }
+    };
+    syncUser();
+    window.addEventListener("ss-profile-updated", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("ss-profile-updated", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -104,6 +123,15 @@ export function PortalShell({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  const handleLogout = async () => {
+    await logoutUser();
+    router.push("/login");
+  };
+
+  const navItems = ROLE_NAV_ITEMS[activeRole] || ROLE_NAV_ITEMS.student;
+  const displayName = currentUser?.full_name || userName;
+  const displayMeta = currentUser?.public_code || currentUser?.email || userMeta;
 
   const renderSidebarContent = () => (
     <>
@@ -129,59 +157,21 @@ export function PortalShell({
           </button>
         </div>
 
-        {/* Role Switcher */}
-        <div className="mb-space-md px-space-xs">
-          <div className="flex items-center justify-between p-space-xs bg-surface-container rounded-xl">
-            <Link
-              href="/student/dashboard"
-              className={
-                activeRole === "student"
-                  ? "px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm"
-                  : "px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors"
-              }
-            >
-              Student
-            </Link>
-            <Link
-              href="/instructor/dashboard"
-              className={
-                activeRole === "instructor"
-                  ? "px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm"
-                  : "px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors"
-              }
-            >
-              Instructor
-            </Link>
-            <Link
-              href="/admin/dashboard"
-              className={
-                activeRole === "admin"
-                  ? "px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm"
-                  : "px-space-sm py-1 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors"
-              }
-            >
-              Admin
-            </Link>
-          </div>
-        </div>
-
         {/* Navigation Links */}
         <nav aria-label="Portal Navigation" className="flex flex-col gap-1">
-          {PORTAL_NAV_ITEMS.map((item) => {
-            const isActive = activeNav === item.id;
+          {navItems.map((item) => {
+            const isActive =
+              activeNav === item.id ||
+              (item.id === "courses" &&
+                (activeNav === "my-courses" || activeNav === "browse-courses"));
             const classes = isActive
               ? "flex items-center gap-space-sm px-space-md py-2.5 rounded-lg transition-colors bg-primary-container text-on-primary font-title-md shadow-sm"
               : "flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-colors";
 
-            const targetHref =
-              item.id === "overview" && activeRole === "instructor"
-                ? "/instructor/dashboard"
-                : item.href;
-
             return (
               <Link
                 key={item.id}
-                href={targetHref}
+                href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setSidebarOpen(false)}
                 className={classes}
@@ -195,13 +185,14 @@ export function PortalShell({
       </div>
 
       <div className="p-space-md">
-        <Link
-          href="/login"
-          className="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors"
         >
           <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>Logout</span>
-        </Link>
+        </button>
       </div>
     </>
   );
@@ -258,43 +249,18 @@ export function PortalShell({
           </div>
 
           <div className="flex items-center gap-space-sm sm:gap-space-md shrink-0">
-            <Link
-              href="/live-class"
-              className="hidden sm:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm hover:opacity-90 transition-opacity"
-            >
-              <span
-                aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full bg-tertiary inline-block"
-              />
-              <span>Live Session</span>
-            </Link>
-
-            <Link
-              href="/student/dashboard#announcements"
-              aria-label="View notifications"
-              className="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
-            >
-              <Bell className="w-[22px] h-[22px]" aria-hidden="true" />
-              <span
-                aria-hidden="true"
-                className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary-container"
-              />
-            </Link>
-
             <Link href="/profile-settings" className="flex items-center gap-space-xs">
-              <Image
-                src={userAvatar}
-                alt="Profile"
-                width={32}
-                height={32}
+              <img
+                src={currentUser?.avatar_path || userAvatar}
+                alt={displayName}
                 className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20 shrink-0"
               />
               <div className="hidden md:flex flex-col text-left">
                 <span className="font-label-md text-label-md text-on-surface font-semibold leading-tight">
-                  {userName}
+                  {displayName}
                 </span>
                 <span className="font-caption text-caption text-secondary font-medium">
-                  {userMeta}
+                  {displayMeta}
                 </span>
               </div>
             </Link>

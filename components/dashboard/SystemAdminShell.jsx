@@ -34,22 +34,7 @@ import { SITE_ASSETS } from "@/data/homepage";
 
 const SYSTEM_MAIN_NAV = [
   { id: "overview", label: "Overview", icon: "dashboard", href: "/admin/dashboard" },
-  { id: "students", label: "Students", icon: "group", href: "/student/dashboard" },
-  { id: "instructors", label: "Instructors", icon: "school", href: "/instructor/dashboard" },
   { id: "courses", label: "Courses", icon: "menu_book", href: "/courses" },
-  { id: "course-approvals", label: "Course Approvals", icon: "verified", href: "/admin/dashboard#approval-queue" },
-  { id: "categories", label: "Categories", icon: "category", href: "/courses" },
-  { id: "live-classes", label: "Live Classes", icon: "videocam", href: "/live-class" },
-  { id: "attendance", label: "Attendance", icon: "fact_check", href: "/student/dashboard" },
-  { id: "blog-management", label: "Blog Management", icon: "article", href: "/blog/details" },
-  { id: "quizzes-and-exams", label: "Quizzes & Exams", icon: "quiz", href: "/video-learning" },
-  { id: "assignments", label: "Assignments", icon: "assignment", href: "/instructor/dashboard" },
-  { id: "payments", label: "Payments", icon: "payments", href: "/admin/dashboard#orders" },
-  { id: "orders-and-transactions", label: "Orders & Transactions", icon: "receipt_long", href: "/admin/dashboard#orders" },
-  { id: "coupons-and-discounts", label: "Coupons & Discounts", icon: "loyalty", href: "/admin/dashboard" },
-  { id: "certificates", label: "Certificates", icon: "workspace_premium", href: "/student/dashboard" },
-  { id: "reviews-and-reports", label: "Reviews & Reports", icon: "rate_review", href: "/course-details" },
-  { id: "notifications", label: "Notifications", icon: "campaign", href: "/admin/dashboard#system-feed" },
 ];
 
 const SYSTEM_BOTTOM_NAV = [

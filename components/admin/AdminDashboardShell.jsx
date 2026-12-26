@@ -30,11 +30,10 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  ADMIN_MAIN_NAV_ITEMS,
-  ADMIN_SYSTEM_NAV_ITEMS,
-} from "@/data/adminDashboard";
+import { useRouter } from "next/navigation";
+import { ADMIN_MAIN_NAV_ITEMS } from "@/data/adminDashboard";
 import { SITE_ASSETS } from "@/data/homepage";
+import { getCurrentUser, logoutUser } from "@/lib/api";
 
 function renderAdminIcon(icon) {
   const iconClass = "w-5 h-5 shrink-0";
@@ -83,8 +82,19 @@ function renderAdminIcon(icon) {
 }
 
 export function AdminDashboardShell({ children }) {
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    setCurrentUser(getCurrentUser());
+  }, []);
+
+  const handleLogout = async () => {
+    await logoutUser();
+    router.push("/login");
+  };
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -151,32 +161,14 @@ export function AdminDashboardShell({ children }) {
           );
         })}
 
-        <div className="my-space-sm pt-space-sm">
-          <span className="px-space-sm font-label-sm text-label-sm text-outline uppercase tracking-wider">
-            System
-          </span>
-        </div>
-
-        {ADMIN_SYSTEM_NAV_ITEMS.map((item) => (
-          <a
-            key={item.id}
-            href={item.href}
-            onClick={() => setSidebarOpen(false)}
-            className="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all"
-          >
-            {renderAdminIcon(item.icon)}
-            <span className="font-label-md text-label-md">{item.label}</span>
-          </a>
-        ))}
-
-        <Link
-          href="/login"
-          data-path="logout"
-          className="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-error hover:bg-error-container hover:text-on-error-container transition-all"
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="mt-space-md w-full flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-error hover:bg-error-container hover:text-on-error-container transition-all"
         >
           <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span className="font-label-md text-label-md">Logout</span>
-        </Link>
+        </button>
       </nav>
     </>
   );
@@ -229,37 +221,6 @@ export function AdminDashboardShell({ children }) {
           </div>
 
           <div className="flex items-center gap-space-sm sm:gap-space-md shrink-0">
-            {/* Role Switcher */}
-            <div className="hidden sm:flex items-center gap-space-xs bg-surface-container-low p-1 rounded-full">
-              <span className="px-space-md py-space-xs rounded-full font-label-sm text-label-sm bg-primary text-on-primary">
-                Admin
-              </span>
-              <a
-                href="#control-header"
-                className="px-space-md py-space-xs rounded-full font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
-              >
-                Instructor
-              </a>
-              <Link
-                href="/student/dashboard"
-                className="px-space-md py-space-xs rounded-full font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
-              >
-                Student
-              </Link>
-            </div>
-
-            <a
-              href="#system-feed"
-              aria-label="View system notifications"
-              className="relative w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"
-            >
-              <Bell className="w-[22px] h-[22px]" aria-hidden="true" />
-              <span
-                aria-hidden="true"
-                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"
-              />
-            </a>
-
             <div className="flex items-center gap-space-sm pl-space-xs">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
                 <User
@@ -269,10 +230,10 @@ export function AdminDashboardShell({ children }) {
               </div>
               <div className="hidden lg:flex flex-col text-left">
                 <span className="font-label-md text-label-md leading-tight text-on-surface">
-                  System Admin
+                  {currentUser?.full_name || "Admin"}
                 </span>
                 <span className="font-caption text-caption text-outline">
-                  Superuser
+                  Admin
                 </span>
               </div>
             </div>

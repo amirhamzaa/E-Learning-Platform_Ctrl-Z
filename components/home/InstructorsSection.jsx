@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { TOP_INSTRUCTORS } from "@/data/homepage";
 import { Container } from "@/components/ui/Container";
@@ -19,14 +20,13 @@ export function InstructorsSection() {
               Learn from Top Industry Leaders
             </h2>
           </div>
-          <a
-            href="#footer-contact"
-            data-path="/about-us#mentors"
+          <Link
+            href="/courses"
             className="font-label-md text-label-md text-primary-container hover:text-primary font-semibold inline-flex items-center gap-1 transition-colors w-fit"
           >
             <span>Meet All Mentors</span>
             <ChevronRight className="w-[18px] h-[18px]" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg">

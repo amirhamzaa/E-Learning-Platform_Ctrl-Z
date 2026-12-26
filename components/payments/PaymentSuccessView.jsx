@@ -18,26 +18,46 @@ import {
   Terminal,
   UserCheck,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PAYMENT_ORDER_DATA } from "@/data/payments";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
+import { fetchPaymentOrder } from "@/lib/api";
 
 export function PaymentSuccessView() {
   const [copiedTrx, setCopiedTrx] = useState(false);
   const [toast, setToast] = useState("");
+  const [order, setOrder] = useState(null);
+  const [courseSlug, setCourseSlug] = useState("full-stack-mern-development-mastery");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const orderNo = params.get("order_number");
+    const slug = params.get("course");
+    if (slug) setCourseSlug(slug);
+
+    if (orderNo) {
+      fetchPaymentOrder(orderNo)
+        .then((data) => {
+          if (data) setOrder(data);
+        })
+        .catch(() => {});
+    }
+  }, []);
 
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(""), 2600);
   };
 
+  const trx = order?.gateway_transaction_id || PAYMENT_ORDER_DATA.trxId;
   const handleCopyTrx = () => {
     if (typeof window !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(PAYMENT_ORDER_DATA.trxId).catch(() => {});
+      navigator.clipboard.writeText(trx).catch(() => {});
     }
     setCopiedTrx(true);
-    showToast(`TRXID copied: ${PAYMENT_ORDER_DATA.trxId}`);
+    showToast(`TRXID copied: ${trx}`);
     setTimeout(() => setCopiedTrx(false), 2000);
   };
 
@@ -159,7 +179,7 @@ export function PaymentSuccessView() {
                         Order ID
                       </span>
                       <span className="font-title-md text-title-md text-on-surface font-mono">
-                        {PAYMENT_ORDER_DATA.orderId}
+                        {order?.order_number || PAYMENT_ORDER_DATA.orderId}
                       </span>
                     </div>
                     <div className="flex justify-between items-center py-1.5">
@@ -168,7 +188,7 @@ export function PaymentSuccessView() {
                       </span>
                       <div className="flex items-center gap-2 bg-surface-container-low px-3 py-1 rounded-lg">
                         <span className="font-title-md text-sm text-on-surface font-mono">
-                          {PAYMENT_ORDER_DATA.trxId}
+                          {trx}
                         </span>
                         <button
                           type="button"
@@ -191,7 +211,11 @@ export function PaymentSuccessView() {
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-[#e2136e]" />
                         <span className="font-title-md text-body-md text-on-surface">
-                          {PAYMENT_ORDER_DATA.method}
+                          {order?.gateway
+                            ? order.gateway === "sslcommerz"
+                              ? "SSLCommerz / Mobile Banking"
+                              : "Stripe Card Payment"
+                            : PAYMENT_ORDER_DATA.method}
                         </span>
                       </div>
                     </div>
@@ -200,7 +224,9 @@ export function PaymentSuccessView() {
                         Timestamp
                       </span>
                       <span className="font-body-md text-body-md text-on-surface">
-                        {PAYMENT_ORDER_DATA.timestamp}
+                        {order?.created_at
+                          ? new Date(order.created_at).toLocaleString()
+                          : PAYMENT_ORDER_DATA.timestamp}
                       </span>
                     </div>
                     <div className="h-px bg-surface-container-high my-2" />
@@ -210,15 +236,19 @@ export function PaymentSuccessView() {
                           Standard Course Tuition
                         </span>
                         <span className="font-body-md text-body-md text-on-surface">
-                          {PAYMENT_ORDER_DATA.regularFee}
+                          {order
+                            ? `৳ ${Number(order.amount).toLocaleString()} BDT`
+                            : PAYMENT_ORDER_DATA.regularFee}
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-tertiary">
                         <span className="font-body-md text-body-md">
-                          {PAYMENT_ORDER_DATA.discountLabel}
+                          {order?.discount_amount ? "Discount Applied" : PAYMENT_ORDER_DATA.discountLabel}
                         </span>
                         <span className="font-body-md text-body-md font-medium">
-                          {PAYMENT_ORDER_DATA.discountAmount}
+                          {order?.discount_amount
+                            ? `- ৳ ${Number(order.discount_amount).toLocaleString()} BDT`
+                            : PAYMENT_ORDER_DATA.discountAmount}
                         </span>
                       </div>
                     </div>
@@ -235,7 +265,9 @@ export function PaymentSuccessView() {
                     </p>
                   </div>
                   <span className="font-headline-md text-headline-md text-primary-container font-bold">
-                    {PAYMENT_ORDER_DATA.totalPaid}
+                    {order
+                      ? `৳ ${Number(order.amount).toLocaleString()} BDT`
+                      : PAYMENT_ORDER_DATA.totalPaid}
                   </span>
                 </div>
               </div>
@@ -264,7 +296,7 @@ export function PaymentSuccessView() {
                       </div>
                       <div>
                         <h3 className="font-title-md text-title-md text-on-surface">
-                          {PAYMENT_ORDER_DATA.courseTitle}
+                          {order?.course_title || PAYMENT_ORDER_DATA.courseTitle}
                         </h3>
                         <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
                           Comprehensive Production-grade Track · 36 High-Impact Live Sessions
@@ -337,7 +369,7 @@ export function PaymentSuccessView() {
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
                     Orientation link &amp; GitHub repository credentials have been dispatched to{" "}
                     <span className="font-medium text-on-surface">
-                      {PAYMENT_ORDER_DATA.studentEmail}
+                      {order?.billing_email || order?.student_email || PAYMENT_ORDER_DATA.studentEmail}
                     </span>
                   </p>
                 </div>
@@ -422,10 +454,10 @@ export function PaymentSuccessView() {
                     </p>
                   </div>
                   <Link
-                    href="/video-learning"
-                    className="inline-flex items-center gap-1 text-secondary font-label-md text-label-md hover:underline"
+                    href={`/video-learning?course=${order?.course?.slug || courseSlug}`}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-colors shadow-sm"
                   >
-                    <span>Open Pre-work Modules</span>
+                    <span>Open Video Classroom</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
@@ -455,7 +487,11 @@ export function PaymentSuccessView() {
               </div>
               <div className="flex items-center gap-4 shrink-0">
                 <Link
-                  href="/payment/invoice"
+                  href={
+                    order?.invoice?.invoice_number
+                      ? `/payment/invoice?invoice=${order.invoice.invoice_number}`
+                      : "/payment/invoice"
+                  }
                   className="px-5 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-colors"
                 >
                   View Full Invoice

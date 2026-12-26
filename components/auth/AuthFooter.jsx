@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/Container";
 
 export function AuthFooter() {
   return (
-    <footer className="w-full bg-surface-container-low py-space-xl mt-space-xl">
+    <footer id="footer-contact" className="w-full bg-surface-container-low py-space-xl mt-space-xl">
       <Container className="px-gutter-mobile sm:px-gutter">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg mb-space-xl">
           <div className="lg:col-span-2 flex flex-col gap-space-md">

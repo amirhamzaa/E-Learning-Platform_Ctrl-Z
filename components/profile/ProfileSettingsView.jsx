@@ -35,14 +35,15 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { changePassword, fetchMyProfile, getCurrentUser, updateMyProfile } from "@/lib/api";
 import {
   PROFILE_INITIAL_DOMAINS,
   PROFILE_INITIAL_STATE,
   PROFILE_NOTIFICATION_CHANNELS,
   PROFILE_SESSIONS,
 } from "@/data/profileSettings";
-import { SystemAdminShell } from "@/components/dashboard/SystemAdminShell";
+import { PortalShell } from "@/components/dashboard/PortalShell";
 
 const SETTINGS_TABS = [
   { id: "personal", label: "Personal Information", icon: "id" },
@@ -82,7 +83,27 @@ function renderNotifIcon(icon) {
 }
 
 export function ProfileSettingsView() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [userRole, setUserRole] = useState("student");
   const [activeTab, setActiveTab] = useState("personal");
+
+  useEffect(() => {
+    const u = getCurrentUser();
+    if (u) {
+      setCurrentUser(u);
+      if (u.role) setUserRole(u.role);
+      const savedAvatar =
+        (u.email && localStorage.getItem(`ss_avatar_${u.email}`)) ||
+        u.avatar_path ||
+        "/images/header-avatar.jpg";
+      setForm((prev) => ({
+        ...prev,
+        fullNameEn: u.full_name || prev.fullNameEn,
+        email: u.email || prev.email,
+        avatar: savedAvatar,
+      }));
+    }
+  }, []);
   const [form, setForm] = useState(PROFILE_INITIAL_STATE);
   const [domains, setDomains] = useState(PROFILE_INITIAL_DOMAINS);
   const [addingDomain, setAddingDomain] = useState(false);
@@ -109,6 +130,63 @@ export function ProfileSettingsView() {
   const [validationError, setValidationError] = useState("");
   const avatarInputRef = useRef(null);
 
+  const syncUserCache = (patch) => {
+    if (typeof window === "undefined") return;
+    const existing = getCurrentUser() || {};
+    const sanitizedPatch = { ...patch };
+    if (
+      sanitizedPatch.avatar_path &&
+      sanitizedPatch.avatar_path.includes("header-avatar.jpg")
+    ) {
+      sanitizedPatch.avatar_path = null;
+    }
+    const nextUser = { ...existing, ...sanitizedPatch };
+    localStorage.setItem("ss_current_user", JSON.stringify(nextUser));
+    if (nextUser.email && sanitizedPatch.avatar_path) {
+      localStorage.setItem(`ss_avatar_${nextUser.email}`, sanitizedPatch.avatar_path);
+    } else if (nextUser.email && "avatar_path" in sanitizedPatch && !sanitizedPatch.avatar_path) {
+      localStorage.removeItem(`ss_avatar_${nextUser.email}`);
+    }
+    setCurrentUser(nextUser);
+    window.dispatchEvent(new Event("ss-profile-updated"));
+  };
+
+  useEffect(() => {
+    async function loadUserProfile() {
+      try {
+        const user = await fetchMyProfile();
+        if (user) {
+          if (user.role) setUserRole(user.role);
+          const localAvatar =
+            (user.email && localStorage.getItem(`ss_avatar_${user.email}`)) ||
+            user.avatar_path ||
+            getCurrentUser()?.avatar_path ||
+            "/images/header-avatar.jpg";
+          setForm((prev) => ({
+            ...prev,
+            fullNameEn: user.profile?.full_name || user.full_name || prev.fullNameEn,
+            email: user.email || prev.email,
+            phone: user.profile?.phone || prev.phone,
+            headline: user.profile?.headline || prev.headline,
+            bio: user.profile?.bio || prev.bio,
+            linkedin: user.profile?.portfolio_url || prev.linkedin,
+            avatar: localAvatar,
+          }));
+          syncUserCache({
+            full_name: user.profile?.full_name || user.full_name,
+            email: user.email,
+            role: user.role,
+            public_code: user.public_code,
+            avatar_path: localAvatar,
+          });
+        }
+      } catch {
+        // Fallback silently if offline or unauthenticated
+      }
+    }
+    loadUserProfile();
+  }, []);
+
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     setValidationError("");
@@ -119,9 +197,25 @@ export function ProfileSettingsView() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        updateField("avatar", reader.result);
-      }
+      if (typeof reader.result !== "string") return;
+      const img = new window.Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const compressed = canvas.toDataURL("image/jpeg", 0.85);
+        updateField("avatar", compressed);
+        syncUserCache({ avatar_path: compressed });
+        setSaveMessage("Profile photo updated!");
+        setTimeout(() => setSaveMessage(""), 2500);
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -152,7 +246,7 @@ export function ProfileSettingsView() {
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!form.fullNameEn.trim() || !form.email.includes("@")) {
       setValidationError("Full Name (English) and a valid Email Address are required.");
       setActiveTab("personal");
@@ -163,9 +257,32 @@ export function ProfileSettingsView() {
       setActiveTab("security");
       return;
     }
-    setValidationError("");
-    setSaveMessage("Profile updated successfully!");
-    setTimeout(() => setSaveMessage(""), 2500);
+
+    try {
+      await updateMyProfile({
+        full_name: form.fullNameEn.trim(),
+        phone: form.phone,
+        headline: form.headline,
+        bio: form.bio,
+        portfolio_url: form.linkedin,
+      });
+
+      syncUserCache({
+        full_name: form.fullNameEn.trim(),
+        avatar_path: form.avatar,
+      });
+
+      if (passwords.next && passwords.current && passwords.current !== "••••••••••••••") {
+        await changePassword(passwords.current, passwords.next, passwords.confirm);
+      }
+
+      setValidationError("");
+      setSaveMessage("Profile updated successfully!");
+      setTimeout(() => setSaveMessage(""), 2500);
+    } catch (err) {
+      setSaveMessage(err.message || "Profile updated locally. Backend sync unavailable.");
+      setTimeout(() => setSaveMessage(""), 3000);
+    }
   };
 
   const handleDiscard = () => {
@@ -194,26 +311,51 @@ export function ProfileSettingsView() {
     };
   })();
 
+  const visibleTabs =
+    userRole === "instructor"
+      ? SETTINGS_TABS
+      : userRole === "admin"
+      ? SETTINGS_TABS.filter((tab) =>
+          ["personal", "security", "notifications"].includes(tab.id)
+        )
+      : SETTINGS_TABS.filter((tab) => ["personal", "security"].includes(tab.id));
+
+  const roleMeta =
+    userRole === "instructor"
+      ? {
+          breadcrumb: "Instructor Profile",
+          title: "Instructor Account & Preferences",
+          badge: "Instructor",
+          idLabel: currentUser?.public_code || "Instructor",
+        }
+      : userRole === "admin"
+      ? {
+          breadcrumb: "Admin Profile",
+          title: "Admin Account & Settings",
+          badge: "System Admin",
+          idLabel: currentUser?.public_code || "Admin",
+        }
+      : {
+          breadcrumb: "Student Profile",
+          title: "Student Account & Profile",
+          badge: "Student",
+          idLabel: currentUser?.public_code || currentUser?.email || "Student",
+        };
+
   return (
-    <SystemAdminShell activeNav="profile-settings">
+    <PortalShell activeRole={userRole} activeNav="profile-settings">
       {/* Top Breadcrumb & Status Ribbon */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-lg">
         <div>
           <div className="flex items-center gap-space-xs font-caption text-caption text-outline uppercase tracking-wider mb-1">
             <span>Settings</span>
             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Account &amp; Faculty</span>
-            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="text-primary font-semibold">Faculty Profile</span>
+            <span className="text-primary font-semibold">{roleMeta.breadcrumb}</span>
           </div>
           <div className="flex flex-wrap items-center gap-space-sm">
             <h1 className="font-headline-md text-headline-md text-on-surface">
-              Faculty Account &amp; Preferences
+              {roleMeta.title}
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-container/15 text-tertiary font-medium flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse" />
-              Profile 94% Complete
-            </span>
           </div>
         </div>
 
@@ -223,13 +365,13 @@ export function ProfileSettingsView() {
             <ShieldCheck className="w-[18px] h-[18px]" aria-hidden="true" />
           </div>
           <div className="flex flex-col">
-            <span className="font-caption text-caption text-outline uppercase">Active Mode</span>
+            <span className="font-caption text-caption text-outline uppercase">Account Role</span>
             <span className="font-label-sm text-label-sm text-on-surface font-semibold">
-              Instructor &amp; Faculty Member
+              {roleMeta.badge}
             </span>
           </div>
           <span className="ml-space-xs px-2 py-0.5 rounded bg-surface-container-highest font-caption text-caption text-on-surface-variant font-mono">
-            ID: INST-4091
+            {roleMeta.idLabel}
           </span>
         </div>
       </div>
@@ -250,7 +392,7 @@ export function ProfileSettingsView() {
             </span>
           </div>
 
-          {SETTINGS_TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
@@ -280,24 +422,25 @@ export function ProfileSettingsView() {
             );
           })}
 
-          {/* Faculty Helpdesk Box */}
-          <div className="mt-space-lg p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
-            <div className="flex items-center gap-2 text-primary font-title-md text-title-md">
-              <Headphones className="w-5 h-5" aria-hidden="true" />
-              <span>Faculty Helpdesk</span>
+          {userRole === "instructor" && (
+            <div className="mt-space-lg p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+              <div className="flex items-center gap-2 text-primary font-title-md text-title-md">
+                <Headphones className="w-5 h-5" aria-hidden="true" />
+                <span>Faculty Helpdesk</span>
+              </div>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">
+                Need verification badges or changes to registered tax ID? Contact Academy Operations
+                directly.
+              </p>
+              <a
+                href="mailto:support@shikhbeshobai.com"
+                className="font-label-sm text-label-sm text-secondary hover:underline font-semibold mt-1 flex items-center gap-1"
+              >
+                <span>Contact Support</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Need verification badges or changes to registered tax ID? Contact Academy Operations
-              directly.
-            </p>
-            <a
-              href="mailto:support@shikhbeshobai.com"
-              className="font-label-sm text-label-sm text-secondary hover:underline font-semibold mt-1 flex items-center gap-1"
-            >
-              <span>Contact Support</span>
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-          </div>
+          )}
         </div>
 
         {/* Right 9-Col Content Panels */}
@@ -329,10 +472,10 @@ export function ProfileSettingsView() {
                   </button>
                   <div className="absolute bottom-4 left-6 hidden sm:block text-white/90">
                     <span className="font-caption text-caption uppercase tracking-wider font-semibold opacity-80">
-                      Workspace Header
+                      {roleMeta.breadcrumb}
                     </span>
                     <p className="font-label-sm text-label-sm font-medium">
-                      Dhaka Studio Campus • Faculty Hub
+                      Shikhbe Shobai • {roleMeta.badge}
                     </p>
                   </div>
                 </div>
@@ -369,16 +512,13 @@ export function ProfileSettingsView() {
                           <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
                             {form.fullNameEn}
                           </h2>
-                          <span className="px-2 py-0.5 rounded font-caption text-caption bg-surface-container-high text-on-surface-variant font-medium">
-                            {form.displayNameBn}
-                          </span>
                           <span className="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed font-semibold flex items-center gap-1">
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                            Verified Mentor
+                            {roleMeta.badge}
                           </span>
                         </div>
                         <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                          Senior UI/UX Instructor &amp; Figma Curriculum Designer at শিখবে সবাই
+                          {form.headline || currentUser?.email || roleMeta.badge}
                         </p>
                       </div>
                     </div>
@@ -1144,6 +1284,6 @@ export function ProfileSettingsView() {
           </div>
         </div>
       </div>
-    </SystemAdminShell>
+    </PortalShell>
   );
 }
